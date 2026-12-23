@@ -63,7 +63,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/fork/icons/app_icon.png" "upstream/smarttubetv/src/main/res/mipmap-nodpi/app_icon_alt.png"
 
       # SAFETY GATE 2: Lock both stbeta & ststable updaters to YOUR fork so the TV never pulls stock UI.
-      - name: Gate 2 Ã¢â‚¬â€ Lock in-app updater to YOUR fork release JSON
+      - name: Gate 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Lock in-app updater to YOUR fork release JSON
         if: steps.check.outputs.skip == 'false'
         run: |
           MANIFEST_URL="https://github.com/${{ github.repository }}/releases/download/latest/smarttube_stable2.json"
@@ -113,7 +113,7 @@ jobs:
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
       # SAFETY GATE 3: Validate APK size and manifest JSON before replacing the live release.
-      - name: Gate 3 Ã¢â‚¬â€ Verify APK and update manifest JSON
+      - name: Gate 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Verify APK and update manifest JSON
         if: steps.check.outputs.skip == 'false'
         run: |
           mkdir -p out
