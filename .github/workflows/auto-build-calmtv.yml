@@ -1,4 +1,4 @@
-name: Build CalmTV (Safe UI-Preserving Updates)
+name: Build CalmTube (Safe UI-Preserving Updates)
 
 on:
   schedule:
@@ -14,7 +14,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout CalmTV patch repo
+      - name: Checkout CalmTube patch repo
         uses: actions/checkout@v4
         with:
           path: fork
@@ -40,12 +40,12 @@ jobs:
 
       # SAFETY GATE 1: Abort immediately if the UI patch does not apply 100% cleanly.
       # Prevents ever shipping a glitchy, half-patched, or reverted stock SmartTube UI.
-      - name: Gate 1 - Verify & apply CalmTV UI patch cleanly
+      - name: Gate 1 - Verify & apply CalmTube UI patch cleanly
         id: patch
         if: steps.check.outputs.skip == 'false'
         run: |
           if ! git -C upstream apply --check --ignore-whitespace "$GITHUB_WORKSPACE/fork/calmtv-ui.patch" 2> patch_errors.txt; then
-            echo "::error::CalmTV UI patch conflicted with upstream SmartTube (${{ env.UPSTREAM_SHA }}). Aborting release so your TV keeps the current working CalmTV UI."
+            echo "::error::CalmTube UI patch conflicted with upstream SmartTube (${{ env.UPSTREAM_SHA }}). Aborting release so your TV keeps the current working CalmTube UI."
             cat patch_errors.txt
             echo "conflict=true" >> $GITHUB_OUTPUT
             exit 1
@@ -63,7 +63,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/fork/icons/app_icon.png" "upstream/smarttubetv/src/main/res/mipmap-nodpi/app_icon_alt.png"
 
       # SAFETY GATE 2: Lock both stbeta & ststable updaters to YOUR fork so the TV never pulls stock UI.
-      - name: Gate 2 â€” Lock in-app updater to YOUR fork release JSON
+      - name: Gate 2 Ã¢â‚¬â€ Lock in-app updater to YOUR fork release JSON
         if: steps.check.outputs.skip == 'false'
         run: |
           MANIFEST_URL="https://github.com/${{ github.repository }}/releases/download/latest/smarttube_stable2.json"
@@ -97,7 +97,7 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/release.keystore"
 
-      - name: Build signed CalmTV Release APK (ststable)
+      - name: Build signed CalmTube Release APK (ststable)
         if: steps.check.outputs.skip == 'false'
         working-directory: upstream
         env:
@@ -113,7 +113,7 @@ jobs:
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
       # SAFETY GATE 3: Validate APK size and manifest JSON before replacing the live release.
-      - name: Gate 3 â€” Verify APK and update manifest JSON
+      - name: Gate 3 Ã¢â‚¬â€ Verify APK and update manifest JSON
         if: steps.check.outputs.skip == 'false'
         run: |
           mkdir -p out
@@ -125,11 +125,11 @@ jobs:
           if [ "$APK_SIZE" -lt 10000000 ]; then
             echo "::error::APK too small (${APK_SIZE} bytes). Aborting release." && exit 1
           fi
-          cp "$APK_PATH" out/calmtv_universal.apk
+          cp "$APK_PATH" out/calmtube_universal.apk
 
           VERSION_NAME=$(grep -oE 'versionName\s+"[^"]+"' upstream/smarttubetv/build.gradle | head -n 1 | cut -d'"' -f2)
           VERSION_CODE=$(grep -oE 'versionCode\s+[0-9]+' upstream/smarttubetv/build.gradle | head -n 1 | awk '{print $2}')
-          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/latest/calmtv_universal.apk"
+          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/latest/calmtube_universal.apk"
 
           cat > out/smarttube_stable2.json <<EOF
           {
@@ -139,10 +139,10 @@ jobs:
                 "${DOWNLOAD_URL}"
               ]
             },
-            "${VERSION_NAME:-latest}-calmtv": {
+            "${VERSION_NAME:-latest}-calmtube": {
               "versionCode": ${VERSION_CODE:-99999},
               "changelog": [
-                "CalmTV UI verified & applied cleanly on upstream SmartTube (${UPSTREAM_SHA})"
+                "CalmTube UI verified & applied cleanly on upstream SmartTube (${UPSTREAM_SHA})"
               ]
             }
           }
@@ -163,13 +163,13 @@ jobs:
             echo "Issue #${EXISTING} already open for this upstream SHA."
           fi
 
-      - name: Publish verified CalmTV update to GitHub Release (latest)
+      - name: Publish verified CalmTube update to GitHub Release (latest)
         if: steps.check.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest -R "${{ github.repository }}" --yes 2>/dev/null || true
-          gh release create latest out/calmtv_universal.apk out/smarttube_stable2.json \
+          gh release create latest out/calmtube_universal.apk out/smarttube_stable2.json \
             -R "${{ github.repository }}" \
-            --title "CalmTV (latest)" \
+            --title "CalmTube (latest)" \
             --notes "upstream:${{ env.UPSTREAM_SHA }}"

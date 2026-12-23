@@ -21,7 +21,7 @@ index 80ea47c..d53a610 100644
  
 +        // Single clean entry point for power-user settings removed from the main popup
 +        mAppDialogPresenter.appendSingleButton(
-+                UiOptionItem.from("âš™  Advanced settings", option -> openAdvancedPlaybackDialog()));
++                UiOptionItem.from("⚙  Advanced settings", option -> openAdvancedPlaybackDialog()));
 +
          mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
      }
@@ -140,7 +140,7 @@ index 6bc2228..8496a54 100644
      public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
      public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
 diff --git a/common/src/main/res/values/strings.xml b/common/src/main/res/values/strings.xml
-index 3498ffd..3846da6 100644
+index 3498ffd..9b328c6 100644
 --- a/common/src/main/res/values/strings.xml
 +++ b/common/src/main/res/values/strings.xml
 @@ -31,7 +31,7 @@
@@ -156,7 +156,7 @@ index 3498ffd..3846da6 100644
      <string name="color_scheme_blue">Blue</string>
      <string name="color_scheme_dark_blue">Dark Blue</string>
      <string name="color_scheme_dark_blue_oled">Dark Blue (OLED)</string>
-+    <string name="color_scheme_youtube">CalmTV Dark</string>
++    <string name="color_scheme_youtube">CalmTube Dark</string>
      <string name="player_speed_per_channel">Per each channel</string>
      <string name="disable_popular_searches">Disable popular search queries</string>
      <string name="multi_profiles">Use separate settings per each account</string>
@@ -1209,7 +1209,7 @@ index 3c91586..b1bbc42 100644
  
      <!-- Elements below aren't used in the app -->
 diff --git a/smarttubetv/src/main/res/values/strings.xml b/smarttubetv/src/main/res/values/strings.xml
-index 9d5b288..e32b1c1 100644
+index 9d5b288..9d2c2f3 100644
 --- a/smarttubetv/src/main/res/values/strings.xml
 +++ b/smarttubetv/src/main/res/values/strings.xml
 @@ -1,7 +1,7 @@
@@ -1217,7 +1217,7 @@ index 9d5b288..e32b1c1 100644
  <resources>
      <!-- NOTE: Please don't translate this file. All strings have been moved to the common module. -->
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[CalmTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[CalmTube]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
      <string name="related_movies">Related Videos</string>
      <string name="vertical_grid_title"><![CDATA[Vertical Video Grid]]></string>
@@ -1266,24 +1266,24 @@ index 42656c2..f1f2a4a 100644
  </resources>
 \ No newline at end of file
 diff --git a/smarttubetv/src/stbeta/res/values/strings.xml b/smarttubetv/src/stbeta/res/values/strings.xml
-index e007ec4..d868553 100644
+index e007ec4..a277cf0 100644
 --- a/smarttubetv/src/stbeta/res/values/strings.xml
 +++ b/smarttubetv/src/stbeta/res/values/strings.xml
 @@ -1,5 +1,5 @@
  <?xml version="1.0" encoding="utf-8"?>
  <resources>
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube beta]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[CalmTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[CalmTube]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube beta]]></string>
  </resources>
 diff --git a/smarttubetv/src/ststable/res/values/strings.xml b/smarttubetv/src/ststable/res/values/strings.xml
-index fd35d71..5c87fe9 100644
+index fd35d71..897b56c 100644
 --- a/smarttubetv/src/ststable/res/values/strings.xml
 +++ b/smarttubetv/src/ststable/res/values/strings.xml
 @@ -1,5 +1,5 @@
  <?xml version="1.0" encoding="utf-8"?>
  <resources>
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[CalmTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[CalmTube]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
  </resources>
