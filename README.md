@@ -9,7 +9,6 @@
 
 [![Build CalmTV](https://github.com/BenchWarmer6969/CalmTV/actions/workflows/auto-build-calmtv.yml/badge.svg)](https://github.com/BenchWarmer6969/CalmTV/actions/workflows/auto-build-calmtv.yml)
 [![Latest Release](https://img.shields.io/github/v/release/BenchWarmer6969/CalmTV?label=release&color=ff5252)](https://github.com/BenchWarmer6969/CalmTV/releases/tag/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-4f46e5.svg)](LICENSE)
 [![Platform: Android TV](https://img.shields.io/badge/platform-Android%20TV-0f0f0f.svg)](#install)
 
 <br/>
@@ -84,7 +83,6 @@ CalmTV/
 │   └── app_logo.png            # Transparent logo (180×180)
 ├── calmtv-ui.patch             # Frontend-only patch applied to upstream SmartTube
 ├── apply-and-build.ps1         # Optional local Windows build helper
-├── LICENSE                     # MIT License (preserves upstream copyright)
 └── README.md
 ```
 
@@ -110,7 +108,6 @@ CalmTV/
 
 ---
 
-## Credits & License
+## Credits
 
-- Built on [**yuliskov/SmartTube**](https://github.com/yuliskov/SmartTube) — licensed under the [MIT License](LICENSE).
-- Original `CalmTV` UI patch, branding, and CI workflow — MIT License.
+Built on [**yuliskov/SmartTube**](https://github.com/yuliskov/SmartTube).
