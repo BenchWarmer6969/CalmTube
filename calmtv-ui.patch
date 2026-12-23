@@ -140,7 +140,7 @@ index 6bc2228..8496a54 100644
      public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
      public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
 diff --git a/common/src/main/res/values/strings.xml b/common/src/main/res/values/strings.xml
-index 3498ffd..c888434 100644
+index 3498ffd..3846da6 100644
 --- a/common/src/main/res/values/strings.xml
 +++ b/common/src/main/res/values/strings.xml
 @@ -31,7 +31,7 @@
@@ -156,7 +156,7 @@ index 3498ffd..c888434 100644
      <string name="color_scheme_blue">Blue</string>
      <string name="color_scheme_dark_blue">Dark Blue</string>
      <string name="color_scheme_dark_blue_oled">Dark Blue (OLED)</string>
-+    <string name="color_scheme_youtube">YouTube Official TV</string>
++    <string name="color_scheme_youtube">CalmTV Dark</string>
      <string name="player_speed_per_channel">Per each channel</string>
      <string name="disable_popular_searches">Disable popular search queries</string>
      <string name="multi_profiles">Use separate settings per each account</string>

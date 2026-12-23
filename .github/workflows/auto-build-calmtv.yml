@@ -39,14 +39,14 @@ jobs:
 
       # SAFETY GATE 1: Abort immediately if the UI patch does not apply 100% cleanly.
       # Prevents ever shipping a glitchy, half-patched, or reverted stock SmartTube UI.
-      - name: Gate 1 — Verify & apply CalmTV UI patch cleanly
+      - name: Gate 1 â€” Verify & apply CalmTV UI patch cleanly
         if: steps.check.outputs.skip == 'false'
         run: |
-          if ! git -C upstream apply --check "$GITHUB_WORKSPACE/fork/youtube-tv-ui.patch"; then
+          if ! git -C upstream apply --check "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"; then
             echo "::error::CalmTV UI patch conflicted with upstream SmartTube (${{ env.UPSTREAM_SHA }}). Aborting release so your TV keeps the current working CalmTV UI."
             exit 1
           fi
-          git -C upstream apply "$GITHUB_WORKSPACE/fork/youtube-tv-ui.patch"
+          git -C upstream apply "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"
           for flavor in main stbeta ststable; do
             cp "$GITHUB_WORKSPACE/fork/icons/app_icon.png" "upstream/smarttubetv/src/$flavor/res/mipmap-nodpi/app_icon.png"
             cp "$GITHUB_WORKSPACE/fork/icons/app_banner.png" "upstream/smarttubetv/src/$flavor/res/mipmap-nodpi/app_banner.png"
@@ -59,7 +59,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/fork/icons/app_icon.png" "upstream/smarttubetv/src/main/res/mipmap-nodpi/app_icon_alt.png"
 
       # SAFETY GATE 2: Lock both stbeta & ststable updaters to YOUR fork so the TV never pulls stock UI.
-      - name: Gate 2 — Lock in-app updater to YOUR fork release JSON
+      - name: Gate 2 â€” Lock in-app updater to YOUR fork release JSON
         if: steps.check.outputs.skip == 'false'
         run: |
           MANIFEST_URL="https://github.com/${{ github.repository }}/releases/download/latest/smarttube_stable2.json"
@@ -109,7 +109,7 @@ jobs:
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
       # SAFETY GATE 3: Validate APK size and manifest JSON before replacing the live release.
-      - name: Gate 3 — Verify APK and update manifest JSON
+      - name: Gate 3 â€” Verify APK and update manifest JSON
         if: steps.check.outputs.skip == 'false'
         run: |
           mkdir -p out
