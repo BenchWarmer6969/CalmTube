@@ -414,6 +414,21 @@ index 0000000..1d9abcb
 +        </clip>
 +    </item>
 +</layer-list>
+diff --git a/smarttubetv/src/main/res/drawable/streamtv_splash.xml b/smarttubetv/src/main/res/drawable/streamtv_splash.xml
+new file mode 100644
+index 0000000..0fc7e55
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/streamtv_splash.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:drawable="@color/yt_background"/>
++    <item
++        android:width="320dp"
++        android:height="180dp"
++        android:gravity="center"
++        android:drawable="@mipmap/app_banner"/>
++</layer-list>
 diff --git a/smarttubetv/src/main/res/drawable/yt_badge_bg.xml b/smarttubetv/src/main/res/drawable/yt_badge_bg.xml
 new file mode 100644
 index 0000000..67e8f21
@@ -1038,7 +1053,7 @@ index 3c91586..b1bbc42 100644
  
      <!-- Elements below aren't used in the app -->
 diff --git a/smarttubetv/src/main/res/values/strings.xml b/smarttubetv/src/main/res/values/strings.xml
-index 9d5b288..4029d91 100644
+index 9d5b288..bb13a39 100644
 --- a/smarttubetv/src/main/res/values/strings.xml
 +++ b/smarttubetv/src/main/res/values/strings.xml
 @@ -1,7 +1,7 @@
@@ -1046,12 +1061,12 @@ index 9d5b288..4029d91 100644
  <resources>
      <!-- NOTE: Please don't translate this file. All strings have been moved to the common module. -->
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[ClearTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[StreamTV]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
      <string name="related_movies">Related Videos</string>
      <string name="vertical_grid_title"><![CDATA[Vertical Video Grid]]></string>
 diff --git a/smarttubetv/src/main/res/values/styles.xml b/smarttubetv/src/main/res/values/styles.xml
-index 42656c2..d3236f6 100644
+index 42656c2..f1f2a4a 100644
 --- a/smarttubetv/src/main/res/values/styles.xml
 +++ b/smarttubetv/src/main/res/values/styles.xml
 @@ -248,4 +248,38 @@
@@ -1070,7 +1085,7 @@ index 42656c2..d3236f6 100644
 +        <item name="android:colorAccent" tools:targetApi="21">@color/yt_red</item>
 +    </style>
 +    <style name="App.Theme.YouTube.Browse" parent="App.Theme.Leanback.Browse">
-+        <item name="android:windowBackground">@color/yt_background</item>
++        <item name="android:windowBackground">@drawable/streamtv_splash</item>
 +        <item name="brandColor">@color/yt_rail_background</item>
 +        <item name="brandAccentColor">@color/yt_orb_color</item>
 +        <item name="cardProgressStyle">@style/ProgressBarHorizontal.YouTube</item>
@@ -1095,24 +1110,24 @@ index 42656c2..d3236f6 100644
  </resources>
 \ No newline at end of file
 diff --git a/smarttubetv/src/stbeta/res/values/strings.xml b/smarttubetv/src/stbeta/res/values/strings.xml
-index e007ec4..b376101 100644
+index e007ec4..099e60f 100644
 --- a/smarttubetv/src/stbeta/res/values/strings.xml
 +++ b/smarttubetv/src/stbeta/res/values/strings.xml
 @@ -1,5 +1,5 @@
  <?xml version="1.0" encoding="utf-8"?>
  <resources>
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube beta]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[ClearTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[StreamTV]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube beta]]></string>
  </resources>
 diff --git a/smarttubetv/src/ststable/res/values/strings.xml b/smarttubetv/src/ststable/res/values/strings.xml
-index fd35d71..6edffc0 100644
+index fd35d71..542f2f2 100644
 --- a/smarttubetv/src/ststable/res/values/strings.xml
 +++ b/smarttubetv/src/ststable/res/values/strings.xml
 @@ -1,5 +1,5 @@
  <?xml version="1.0" encoding="utf-8"?>
  <resources>
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[ClearTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[StreamTV]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
  </resources>
