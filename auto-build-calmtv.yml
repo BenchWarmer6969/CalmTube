@@ -28,7 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          LAST_SHA=$(gh release view latest --json body -q '.body' 2>/dev/null | grep -oE 'upstream:[0-9a-f]+' | cut -d: -f2 || true)
+          LAST_SHA=$(gh release view latest -R "${{ github.repository }}" --json body -q '.body' 2>/dev/null | grep -oE 'upstream:[0-9a-f]+' | cut -d: -f2 || true)
           echo "Last built SHA: ${LAST_SHA:-none}"
           echo "Current upstream SHA: ${{ env.UPSTREAM_SHA }}"
           if [ "$LAST_SHA" = "${{ env.UPSTREAM_SHA }}" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
@@ -150,7 +150,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete latest --yes 2>/dev/null || true
+          gh release delete latest -R "${{ github.repository }}" --yes 2>/dev/null || true
           gh release create latest out/calmtv_universal.apk out/smarttube_stable2.json \
+            -R "${{ github.repository }}" \
             --title "CalmTV (latest)" \
             --notes "upstream:${{ env.UPSTREAM_SHA }}"
