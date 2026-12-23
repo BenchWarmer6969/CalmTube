@@ -419,6 +419,21 @@ index 736870b..1fb3fa6 100644
      /**
       * Sets the progress.
       */
+diff --git a/smarttubetv/src/main/res/drawable/calmtube_splash.xml b/smarttubetv/src/main/res/drawable/calmtube_splash.xml
+new file mode 100644
+index 0000000..0fc7e55
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/calmtube_splash.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:drawable="@color/yt_background"/>
++    <item
++        android:width="320dp"
++        android:height="180dp"
++        android:gravity="center"
++        android:drawable="@mipmap/app_banner"/>
++</layer-list>
 diff --git a/smarttubetv/src/main/res/drawable/player_background_controls_new.xml b/smarttubetv/src/main/res/drawable/player_background_controls_new.xml
 index 2c04261..2a3519a 100644
 --- a/smarttubetv/src/main/res/drawable/player_background_controls_new.xml
@@ -493,21 +508,6 @@ index 0000000..1d9abcb
 +            </shape>
 +        </clip>
 +    </item>
-+</layer-list>
-diff --git a/smarttubetv/src/main/res/drawable/streamtv_splash.xml b/smarttubetv/src/main/res/drawable/streamtv_splash.xml
-new file mode 100644
-index 0000000..0fc7e55
---- /dev/null
-+++ b/smarttubetv/src/main/res/drawable/streamtv_splash.xml
-@@ -0,0 +1,9 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-+    <item android:drawable="@color/yt_background"/>
-+    <item
-+        android:width="320dp"
-+        android:height="180dp"
-+        android:gravity="center"
-+        android:drawable="@mipmap/app_banner"/>
 +</layer-list>
 diff --git a/smarttubetv/src/main/res/drawable/yt_badge_bg.xml b/smarttubetv/src/main/res/drawable/yt_badge_bg.xml
 new file mode 100644
@@ -1222,7 +1222,7 @@ index 9d5b288..9d2c2f3 100644
      <string name="related_movies">Related Videos</string>
      <string name="vertical_grid_title"><![CDATA[Vertical Video Grid]]></string>
 diff --git a/smarttubetv/src/main/res/values/styles.xml b/smarttubetv/src/main/res/values/styles.xml
-index 42656c2..f1f2a4a 100644
+index 42656c2..cc1ee59 100644
 --- a/smarttubetv/src/main/res/values/styles.xml
 +++ b/smarttubetv/src/main/res/values/styles.xml
 @@ -248,4 +248,38 @@
@@ -1241,7 +1241,7 @@ index 42656c2..f1f2a4a 100644
 +        <item name="android:colorAccent" tools:targetApi="21">@color/yt_red</item>
 +    </style>
 +    <style name="App.Theme.YouTube.Browse" parent="App.Theme.Leanback.Browse">
-+        <item name="android:windowBackground">@drawable/streamtv_splash</item>
++        <item name="android:windowBackground">@drawable/calmtube_splash</item>
 +        <item name="brandColor">@color/yt_rail_background</item>
 +        <item name="brandAccentColor">@color/yt_orb_color</item>
 +        <item name="cardProgressStyle">@style/ProgressBarHorizontal.YouTube</item>

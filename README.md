@@ -7,7 +7,7 @@
 **A calm, minimal, frontend-only UI patch for Android TV.**  
 *Zero clutter. Zero backend forks. Safe, automated in-place updates.*
 
-[![Build CalmTube](https://github.com/BenchWarmer6969/CalmTube/actions/workflows/auto-build-calmtv.yml/badge.svg)](https://github.com/BenchWarmer6969/CalmTube/actions/workflows/auto-build-calmtv.yml)
+[![Build CalmTube](https://github.com/BenchWarmer6969/CalmTube/actions/workflows/auto-build-calmtube.yml/badge.svg)](https://github.com/BenchWarmer6969/CalmTube/actions/workflows/auto-build-calmtube.yml)
 [![Latest Release](https://img.shields.io/github/v/release/BenchWarmer6969/CalmTube?label=release&color=ff5252)](https://github.com/BenchWarmer6969/CalmTube/releases/tag/latest)
 [![Platform: Android TV](https://img.shields.io/badge/platform-Android%20TV-0f0f0f.svg)](#install)
 
@@ -23,7 +23,7 @@
 
 **CalmTube** is an unofficial, **frontend-only** UI customization applied strictly on top of upstream [`yuliskov/SmartTube`](https://github.com/yuliskov/SmartTube).
 
-All core functionality — video extraction, playback engine, SponsorBlock, accounts, and networking — comes **100% unmodified** from upstream SmartTube. This repository stores only the visual patch (`calmtv-ui.patch`), original `CalmTube` artwork, and the automated release pipeline.
+All core functionality — video extraction, playback engine, SponsorBlock, accounts, and networking — comes **100% unmodified** from upstream SmartTube. This repository stores only the visual patch (`calmtube-ui.patch`), original `CalmTube` artwork, and the automated release pipeline.
 
 > Not affiliated with, endorsed by, or sponsored by Google or YouTube.
 
@@ -76,12 +76,12 @@ flowchart LR
 ```text
 CalmTube/
 ├── .github/workflows/
-│   └── auto-build-calmtv.yml   # Daily CI build, 3 safety gates & conflict Issue alerts
+│   └── auto-build-calmtube.yml   # Daily CI build, 3 safety gates & conflict Issue alerts
 ├── icons/
 │   ├── app_banner.png          # Android TV launcher banner (640×360)
 │   ├── app_icon.png            # App icon (320×320)
 │   └── app_logo.png            # Transparent logo (180×180)
-├── calmtv-ui.patch             # Frontend-only patch applied to upstream SmartTube
+├── calmtube-ui.patch             # Frontend-only patch applied to upstream SmartTube
 ├── apply-and-build.ps1         # Optional local Windows build helper
 └── README.md
 ```

@@ -1,6 +1,6 @@
 param(
     [string]$SmartTubeDir = "C:\Users\msabh\.gemini\antigravity\scratch\SmartTube",
-    [string]$PatchPath = "$PSScriptRoot\calmtv-ui.patch",
+    [string]$PatchPath = "$PSScriptRoot\calmtube-ui.patch",
     [ValidateSet("stbeta", "ststable")]
     [string]$Flavor = "stbeta",
     [ValidateSet("Debug", "Release")]
@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Patch does not apply cleanly to this upstream version. Check conflicts before building."
 }
 
-Write-Host "Applying CalmTV UI patch..."
+Write-Host "Applying CalmTube UI patch..."
 git -C $SmartTubeDir apply $PatchPath
 
 if ($SkipBuild) {
