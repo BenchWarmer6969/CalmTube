@@ -95,7 +95,7 @@ index b726436..1910652 100644
          }
      }
 diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java
-index 8ad0b52..dff8542 100644
+index 8ad0b52..aa2e0a9 100644
 --- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java
 +++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java
 @@ -421,6 +421,12 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener
@@ -111,15 +111,27 @@ index 8ad0b52..dff8542 100644
      }
  
      private void restoreState() {
-@@ -431,7 +437,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener
+@@ -431,7 +437,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener
          //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
          mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
          mUIScale = Helpers.parseFloat(split, 2, 1.0f);
 -        mColorSchemeIndex = Helpers.parseInt(split, 3, 1);
-+        mColorSchemeIndex = Helpers.parseInt(split, 3, 8); // Default: YouTube Official TV
++        int defaultSchemeIndex = Math.max(0, mColorSchemes.size() - 1);
++        mColorSchemeIndex = Helpers.parseInt(split, 3, defaultSchemeIndex); // Default: CalmTube Dark
          mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
          mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
          mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
+@@ -476,8 +483,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener
+             }
+         }
+ 
+-        if (mColorSchemes.size() <= mColorSchemeIndex) {
+-            mColorSchemeIndex = mColorSchemes.size() - 1;
++        if (mColorSchemeIndex < 0 || mColorSchemes.size() <= mColorSchemeIndex) {
++            mColorSchemeIndex = Math.max(0, mColorSchemes.size() - 1);
+         }
+         
+         updateDefaultValues();
 diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/PlayerTweaksData.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/PlayerTweaksData.java
 index 6bc2228..8496a54 100644
 --- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/PlayerTweaksData.java
@@ -790,7 +802,7 @@ index ce691f7..2dba2fa 100644
                  </RelativeLayout>
              </RelativeLayout>
 diff --git a/smarttubetv/src/main/res/layout/lb_title_view.xml b/smarttubetv/src/main/res/layout/lb_title_view.xml
-index d0b0201..d9dc4e5 100644
+index d0b0201..4d6b31a 100644
 --- a/smarttubetv/src/main/res/layout/lb_title_view.xml
 +++ b/smarttubetv/src/main/res/layout/lb_title_view.xml
 @@ -36,27 +36,13 @@
@@ -839,13 +851,22 @@ index d0b0201..d9dc4e5 100644
 +        app:searchOrbColor="@color/orb_color"
 +        app:searchOrbBrightColor="@color/orb_bright_color"
 +        app:searchOrbIconColor="@color/orb_icon_color"
-+        android:visibility="gone" />
++        android:visibility="visible" />
  </merge>
 diff --git a/smarttubetv/src/main/res/layout/lb_title_view_logo.xml b/smarttubetv/src/main/res/layout/lb_title_view_logo.xml
-index f01e2c1..1b0ab75 100644
+index f01e2c1..d723427 100644
 --- a/smarttubetv/src/main/res/layout/lb_title_view_logo.xml
 +++ b/smarttubetv/src/main/res/layout/lb_title_view_logo.xml
-@@ -15,50 +15,38 @@
+@@ -8,57 +8,48 @@
+               android:layout_gravity="center_vertical|end"
+               android:orientation="horizontal">
+     <!-- Global clock -->
++    <!-- Intentionally hidden for the minimal CalmTube top bar (IDs kept so NavigateTitleView never NPEs) -->
+     <LinearLayout android:layout_width="wrap_content"
+                   android:layout_height="wrap_content"
+                   android:layout_gravity="center_vertical"
+                   android:gravity="center_horizontal"
++                  android:importantForAccessibility="noHideDescendants"
                    android:orientation="vertical">
          <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
              android:id="@+id/global_time"
@@ -888,6 +909,7 @@ index f01e2c1..1b0ab75 100644
 +    <FrameLayout android:layout_width="0dp"
 +                 android:layout_height="0dp"
 +                 android:alpha="0"
++                 android:importantForAccessibility="noHideDescendants"
                   android:layout_gravity="center_vertical">
          <ImageView
              android:id="@+id/title_badge"

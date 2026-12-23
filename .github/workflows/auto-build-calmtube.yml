@@ -126,8 +126,13 @@ jobs:
           fi
           cp "$APK_PATH" out/calmtube_universal.apk
 
-          VERSION_NAME=$(grep -oE 'versionName\s+"[^"]+"' upstream/smarttubetv/build.gradle | head -n 1 | cut -d'"' -f2)
-          VERSION_CODE=$(grep -oE 'versionCode\s+[0-9]+' upstream/smarttubetv/build.gradle | head -n 1 | awk '{print $2}')
+          VERSION_NAME=$(grep -oE 'versionName[[:space:]]+"[^"]+"' upstream/smarttubetv/build.gradle | head -n 1 | cut -d'"' -f2)
+          VERSION_CODE=$(grep -oE 'versionCode[[:space:]]+[0-9]+' upstream/smarttubetv/build.gradle | head -n 1 | awk '{print $2}')
+          if [ -z "$VERSION_NAME" ] || ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || [ "$VERSION_CODE" -le 0 ]; then
+            echo "::error::Failed to parse valid versionName/versionCode from smarttubetv/build.gradle (got '${VERSION_NAME}' / '${VERSION_CODE}'). Aborting release."
+            exit 1
+          fi
+          echo "VERSION_NAME=${VERSION_NAME}" >> $GITHUB_ENV
           DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/latest/calmtube_universal.apk"
 
           cat > out/smarttube_stable2.json <<EOF
@@ -138,8 +143,8 @@ jobs:
                 "${DOWNLOAD_URL}"
               ]
             },
-            "${VERSION_NAME:-latest}-calmtube": {
-              "versionCode": ${VERSION_CODE:-99999},
+            "${VERSION_NAME}-calmtube": {
+              "versionCode": ${VERSION_CODE},
               "changelog": [
                 "CalmTube UI verified & applied cleanly on upstream SmartTube (${UPSTREAM_SHA})"
               ]
@@ -167,8 +172,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete latest -R "${{ github.repository }}" --yes 2>/dev/null || true
-          gh release create latest out/calmtube_universal.apk out/smarttube_stable2.json \
-            -R "${{ github.repository }}" \
-            --title "CalmTube (latest)" \
-            --notes "upstream:${{ env.UPSTREAM_SHA }}"
+          if gh release view latest -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload latest out/calmtube_universal.apk out/smarttube_stable2.json \
+              -R "${{ github.repository }}" --clobber
+            gh release edit latest -R "${{ github.repository }}" \
+              --title "CalmTube (${{ env.VERSION_NAME }})" \
+              --notes "upstream:${{ env.UPSTREAM_SHA }}"
+          else
+            gh release create latest out/calmtube_universal.apk out/smarttube_stable2.json \
+              -R "${{ github.repository }}" \
+              --title "CalmTube (${{ env.VERSION_NAME }})" \
+              --notes "upstream:${{ env.UPSTREAM_SHA }}"
+          fi
