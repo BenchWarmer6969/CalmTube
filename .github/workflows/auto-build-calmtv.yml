@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build:
@@ -39,11 +40,14 @@ jobs:
 
       # SAFETY GATE 1: Abort immediately if the UI patch does not apply 100% cleanly.
       # Prevents ever shipping a glitchy, half-patched, or reverted stock SmartTube UI.
-      - name: Gate 1 â€” Verify & apply CalmTV UI patch cleanly
+      - name: Gate 1 - Verify & apply CalmTV UI patch cleanly
+        id: patch
         if: steps.check.outputs.skip == 'false'
         run: |
-          if ! git -C upstream apply --check --ignore-whitespace "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"; then
+          if ! git -C upstream apply --check --ignore-whitespace "$GITHUB_WORKSPACE/fork/calmtv-ui.patch" 2> patch_errors.txt; then
             echo "::error::CalmTV UI patch conflicted with upstream SmartTube (${{ env.UPSTREAM_SHA }}). Aborting release so your TV keeps the current working CalmTV UI."
+            cat patch_errors.txt
+            echo "conflict=true" >> $GITHUB_OUTPUT
             exit 1
           fi
           git -C upstream apply --ignore-whitespace "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"
@@ -144,6 +148,20 @@ jobs:
           }
           EOF
           python3 -m json.tool out/smarttube_stable2.json > /dev/null
+
+      - name: Notify via GitHub Issue on patch conflict
+        if: failure() && steps.patch.outputs.conflict == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="UI patch conflict with upstream SmartTube (${{ env.UPSTREAM_SHA }})"
+          EXISTING=$(gh issue list -R "${{ github.repository }}" --state open --search "$TITLE" --json number -q '.[0].number' || true)
+          if [ -z "$EXISTING" ]; then
+            BODY="Gate 1 paused the update to protect your TV from a glitchy or reverted UI."$'\n\n'"**Upstream SHA:** \`${{ env.UPSTREAM_SHA }}\`"$'\n\n'"\`\`\`"$'\n'"$(head -n 60 patch_errors.txt)"$'\n'"\`\`\`"
+            gh issue create -R "${{ github.repository }}" --title "$TITLE" --body "$BODY"
+          else
+            echo "Issue #${EXISTING} already open for this upstream SHA."
+          fi
 
       - name: Publish verified CalmTV update to GitHub Release (latest)
         if: steps.check.outputs.skip == 'false'
