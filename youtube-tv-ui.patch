@@ -69,9 +69,18 @@ index 6bc2228..8496a54 100644
      public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
      public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
 diff --git a/common/src/main/res/values/strings.xml b/common/src/main/res/values/strings.xml
-index 3498ffd..0b8d5a6 100644
+index 3498ffd..c888434 100644
 --- a/common/src/main/res/values/strings.xml
 +++ b/common/src/main/res/values/strings.xml
+@@ -31,7 +31,7 @@
+     <string name="option_background_playback_off">Disabled</string>
+     <string name="option_background_playback_pip">Picture in picture</string>
+     <string name="option_background_playback_only_audio">Only audio</string>
+-    <string name="playback_settings">Advanced playback settings</string>
++    <string name="playback_settings">Playback settings</string>
+     <string name="video_speed">Video speed</string>
+     <string name="resolution_switch">Switch resolution</string>
+     <string name="video_buffer">Video buffer</string>
 @@ -636,6 +636,7 @@
      <string name="color_scheme_blue">Blue</string>
      <string name="color_scheme_dark_blue">Dark Blue</string>
@@ -877,6 +886,82 @@ index c8ec5db..cfe4974 100644
                  android:textSize="@dimen/lb_basic_card_content_text_size" />
  
              <ImageView
+diff --git a/smarttubetv/src/main/res/layout/leanback_list_preference_fragment.xml b/smarttubetv/src/main/res/layout/leanback_list_preference_fragment.xml
+index a7052de..8faae9c 100644
+--- a/smarttubetv/src/main/res/layout/leanback_list_preference_fragment.xml
++++ b/smarttubetv/src/main/res/layout/leanback_list_preference_fragment.xml
+@@ -23,7 +23,7 @@
+     android:id="@+id/main_frame"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:background="@color/lb_preference_decor_list_background"
++    android:background="@color/yt_background"
+     android:elevation="@dimen/lb_preference_decor_elevation"
+     android:orientation="vertical"
+     android:transitionGroup="false"
+@@ -33,7 +33,7 @@
+         android:id="@+id/decor_title_container"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:background="?attr/defaultBrandColor"
++        android:background="@color/yt_background"
+         android:elevation="@dimen/lb_preference_decor_title_container_elevation"
+         android:transitionGroup="false"
+         >
+@@ -45,11 +45,11 @@
+             android:layout_marginTop="@dimen/lb_preference_decor_title_margin_top"
+             android:layout_marginStart="@dimen/lb_preference_decor_title_margin_start"
+             android:layout_marginEnd="@dimen/lb_preference_decor_title_margin_end"
+-            android:fontFamily="sans-serif"
+-            android:textStyle="bold"
++            android:fontFamily="sans-serif-medium"
++            android:textStyle="normal"
+             android:gravity="center_vertical"
+-            android:textSize="@dimen/lb_preference_decor_title_text_size"
+-            android:textColor="?android:attr/textColorPrimary"
++            android:textSize="20sp"
++            android:textColor="@color/yt_text_primary"
+ 
+             android:singleLine="false"
+             android:maxLines="2"
+diff --git a/smarttubetv/src/main/res/layout/leanback_preference_fragment.xml b/smarttubetv/src/main/res/layout/leanback_preference_fragment.xml
+index 40f7c9a..1b92cd6 100644
+--- a/smarttubetv/src/main/res/layout/leanback_preference_fragment.xml
++++ b/smarttubetv/src/main/res/layout/leanback_preference_fragment.xml
+@@ -23,7 +23,7 @@
+     android:id="@+id/main_frame"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:background="@color/lb_preference_decor_list_background"
++    android:background="@color/yt_background"
+     android:orientation="vertical"
+     android:transitionGroup="false"
+     >
+@@ -32,7 +32,7 @@
+         android:id="@+id/decor_title_container"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:background="?attr/defaultBrandColor"
++        android:background="@color/yt_background"
+         android:elevation="@dimen/lb_preference_decor_title_container_elevation"
+         android:transitionGroup="false"
+         >
+@@ -44,11 +44,11 @@
+             android:layout_marginTop="@dimen/lb_preference_decor_title_margin_top"
+             android:layout_marginStart="@dimen/lb_preference_decor_title_margin_start"
+             android:layout_marginEnd="@dimen/lb_preference_decor_title_margin_end"
+-            android:fontFamily="sans-serif"
+-            android:textStyle="bold"
++            android:fontFamily="sans-serif-medium"
++            android:textStyle="normal"
+             android:gravity="center_vertical"
+-            android:textSize="@dimen/lb_preference_decor_title_text_size"
+-            android:textColor="?android:attr/textColorPrimary"
++            android:textSize="20sp"
++            android:textColor="@color/yt_text_primary"
+ 
+             android:singleLine="false"
+             android:maxLines="2"
 diff --git a/smarttubetv/src/main/res/layout/text_badge_image_view.xml b/smarttubetv/src/main/res/layout/text_badge_image_view.xml
 index 4e20e23..4dd5686 100644
 --- a/smarttubetv/src/main/res/layout/text_badge_image_view.xml
