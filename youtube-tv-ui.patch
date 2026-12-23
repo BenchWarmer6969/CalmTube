@@ -1209,7 +1209,7 @@ index 3c91586..b1bbc42 100644
  
      <!-- Elements below aren't used in the app -->
 diff --git a/smarttubetv/src/main/res/values/strings.xml b/smarttubetv/src/main/res/values/strings.xml
-index 9d5b288..bb13a39 100644
+index 9d5b288..e32b1c1 100644
 --- a/smarttubetv/src/main/res/values/strings.xml
 +++ b/smarttubetv/src/main/res/values/strings.xml
 @@ -1,7 +1,7 @@
@@ -1217,7 +1217,7 @@ index 9d5b288..bb13a39 100644
  <resources>
      <!-- NOTE: Please don't translate this file. All strings have been moved to the common module. -->
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[StreamTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[CalmTV]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
      <string name="related_movies">Related Videos</string>
      <string name="vertical_grid_title"><![CDATA[Vertical Video Grid]]></string>
@@ -1266,24 +1266,24 @@ index 42656c2..f1f2a4a 100644
  </resources>
 \ No newline at end of file
 diff --git a/smarttubetv/src/stbeta/res/values/strings.xml b/smarttubetv/src/stbeta/res/values/strings.xml
-index e007ec4..099e60f 100644
+index e007ec4..d868553 100644
 --- a/smarttubetv/src/stbeta/res/values/strings.xml
 +++ b/smarttubetv/src/stbeta/res/values/strings.xml
 @@ -1,5 +1,5 @@
  <?xml version="1.0" encoding="utf-8"?>
  <resources>
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube beta]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[StreamTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[CalmTV]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube beta]]></string>
  </resources>
 diff --git a/smarttubetv/src/ststable/res/values/strings.xml b/smarttubetv/src/ststable/res/values/strings.xml
-index fd35d71..542f2f2 100644
+index fd35d71..5c87fe9 100644
 --- a/smarttubetv/src/ststable/res/values/strings.xml
 +++ b/smarttubetv/src/ststable/res/values/strings.xml
 @@ -1,5 +1,5 @@
  <?xml version="1.0" encoding="utf-8"?>
  <resources>
 -    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
-+    <string translatable="false" name="app_name"><![CDATA[StreamTV]]></string>
++    <string translatable="false" name="app_name"><![CDATA[CalmTV]]></string>
      <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
  </resources>
