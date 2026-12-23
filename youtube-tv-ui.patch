@@ -1,0 +1,1118 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
+index b726436..1910652 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
+@@ -258,12 +258,18 @@ public class SidebarService implements ProfileChangeListener {
+ 
+     private void initPinnedItems() {
+         for (int sectionId : mDefaultSections.values()) {
+-            // Hidden sections
++            // Hidden sections (minimal YouTube TV sidebar defaults; all can be re-enabled in Settings)
+             enableSection(sectionId, !Helpers.equalsAny(sectionId, new int[] {
+                     MediaGroup.TYPE_NOTIFICATIONS,
+                     MediaGroup.TYPE_PLAYBACK_QUEUE,
+                     MediaGroup.TYPE_TRENDING,
+-                    MediaGroup.TYPE_BLOCKED_CHANNELS
++                    MediaGroup.TYPE_BLOCKED_CHANNELS,
++                    MediaGroup.TYPE_KIDS_HOME,
++                    MediaGroup.TYPE_SPORTS,
++                    MediaGroup.TYPE_LIVE,
++                    MediaGroup.TYPE_GAMING,
++                    MediaGroup.TYPE_NEWS,
++                    MediaGroup.TYPE_MY_VIDEOS
+             }));
+         }
+     }
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java
+index 8ad0b52..dff8542 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java
+@@ -421,6 +421,12 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener
+                 "App.Theme.Leanback.Blue.OLED.Browse",
+                 "App.Theme.Leanback.Blue.Preferences",
+                 mContext));
++        mColorSchemes.add(new ColorScheme(
++                R.string.color_scheme_youtube,
++                "App.Theme.YouTube.Player",
++                "App.Theme.YouTube.Browse",
++                "App.Theme.YouTube.Preferences",
++                mContext));
+     }
+ 
+     private void restoreState() {
+@@ -431,7 +437,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener
+         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
+         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
+         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
+-        mColorSchemeIndex = Helpers.parseInt(split, 3, 1);
++        mColorSchemeIndex = Helpers.parseInt(split, 3, 8); // Default: YouTube Official TV
+         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
+         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
+         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/PlayerTweaksData.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/PlayerTweaksData.java
+index 6bc2228..8496a54 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/PlayerTweaksData.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/PlayerTweaksData.java
+@@ -43,11 +43,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
+     public static final int PLAYER_BUTTON_SOUND_OFF = 1 << 25;
+     public static final int PLAYER_BUTTON_AFR = 1 << 26;
+     public static final int PLAYER_BUTTON_VIDEO_FLIP = 1 << 27;
+-    public static final int PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
+-            PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
+-            PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
+-            PLAYER_BUTTON_REPEAT_MODE | PLAYER_BUTTON_NEXT | PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_HIGH_QUALITY |
+-            PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT;
++    // Ultra-minimal official YouTube TV default button set + Settings/Info option (others remain toggleable in Settings)
++    public static final int PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_PLAY_PAUSE | PLAYER_BUTTON_NEXT | PLAYER_BUTTON_PREVIOUS |
++            PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_HIGH_QUALITY | PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_VIDEO_SPEED;
+     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
+     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
+     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
+diff --git a/common/src/main/res/values/strings.xml b/common/src/main/res/values/strings.xml
+index 3498ffd..0b8d5a6 100644
+--- a/common/src/main/res/values/strings.xml
++++ b/common/src/main/res/values/strings.xml
+@@ -636,6 +636,7 @@
+     <string name="color_scheme_blue">Blue</string>
+     <string name="color_scheme_dark_blue">Dark Blue</string>
+     <string name="color_scheme_dark_blue_oled">Dark Blue (OLED)</string>
++    <string name="color_scheme_youtube">YouTube Official TV</string>
+     <string name="player_speed_per_channel">Per each channel</string>
+     <string name="disable_popular_searches">Disable popular search queries</string>
+     <string name="multi_profiles">Use separate settings per each account</string>
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/DetailsDescriptionPresenter.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/DetailsDescriptionPresenter.java
+index df11559..da936ab 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/DetailsDescriptionPresenter.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/DetailsDescriptionPresenter.java
+@@ -16,9 +16,17 @@
+ 
+ package com.liskovsoft.smartyoutubetv2.tv.presenter;
+ 
++import android.graphics.Color;
++import android.graphics.Typeface;
++import android.text.TextUtils;
++import android.util.TypedValue;
++import android.view.View;
++import android.widget.TextView;
++import androidx.core.content.ContextCompat;
+ import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
+ 
+ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
++import com.liskovsoft.smartyoutubetv2.tv.R;
+ 
+ public class DetailsDescriptionPresenter extends AbstractDetailsDescriptionPresenter {
+ 
+@@ -27,9 +35,27 @@ public class DetailsDescriptionPresenter extends AbstractDetailsDescriptionPrese
+         Video video = (Video) item;
+ 
+         if (video != null) {
+-            viewHolder.getTitle().setText(video.getTitle());
+-            viewHolder.getSubtitle().setText(video.getAuthor());
+-            viewHolder.getBody().setText(video.getSecondTitle());
++            TextView title = viewHolder.getTitle();
++            TextView subtitle = viewHolder.getSubtitle();
++            TextView body = viewHolder.getBody();
++
++            title.setText(video.getTitle());
++            subtitle.setText(video.getAuthor());
++            body.setText(video.getSecondTitle());
++
++            // Ultra-minimal player header: title only, smaller clean font, hide channel/metadata
++            title.setTextColor(ContextCompat.getColor(title.getContext(), R.color.yt_text_primary));
++            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
++            title.setSingleLine(true);
++            title.setEllipsize(TextUtils.TruncateAt.END);
++            title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
++            title.setShadowLayer(4f, 0f, 1.5f, Color.parseColor("#B3000000"));
++
++            subtitle.setText("");
++            subtitle.setVisibility(View.GONE);
++
++            body.setText("");
++            body.setVisibility(View.GONE);
+         }
+     }
+ }
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/IconHeaderItemPresenter.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/IconHeaderItemPresenter.java
+index 4de27ee..64d23d4 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/IconHeaderItemPresenter.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/IconHeaderItemPresenter.java
+@@ -44,7 +44,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
+                 .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+         mDefaultIcon = new ColorDrawable(ContextCompat.getColor(viewGroup.getContext(), R.color.lb_grey));
+ 
+-        View view = inflater.inflate(R.layout.icon_header_item, null);
++        View view = inflater.inflate(R.layout.icon_header_item, viewGroup, false);
+         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+ 
+         return new ViewHolder(view);
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/VideoCardPresenter.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/VideoCardPresenter.java
+index 686ad7b..9aceed5 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/VideoCardPresenter.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/presenter/VideoCardPresenter.java
+@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
+ import android.app.Activity;
+ import android.content.Context;
+ import android.graphics.Bitmap;
++import android.graphics.Color;
++import android.graphics.Typeface;
+ import android.graphics.drawable.Drawable;
+ import android.os.Build.VERSION;
+ import android.util.Pair;
+@@ -39,6 +41,10 @@ public class VideoCardPresenter extends LongClickPresenter {
+     private int mDefaultTextColor = -1;
+     private int mSelectedBackgroundColor = -1;
+     private int mSelectedTextColor = -1;
++    private int mSubtitleTextColor = -1;
++    private int mSubtitleSelectedTextColor = -1;
++    private int mTitleUnfocusedTextColor = -1;
++    private boolean mIsYouTubeTheme;
+     private int mCardPreviewType;
+     private int mThumbQuality;
+     private int mWidth;
+@@ -56,6 +62,14 @@ public class VideoCardPresenter extends LongClickPresenter {
+                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
+         mSelectedTextColor =
+                 ContextCompat.getColor(context, R.color.card_selected_text_grey);
++        mIsYouTubeTheme =
++                MainUIData.instance(context).getColorScheme().nameResId == R.string.color_scheme_youtube;
++        mTitleUnfocusedTextColor =
++                ContextCompat.getColor(context, mIsYouTubeTheme ? R.color.yt_text_title_unfocused : R.color.card_default_text);
++        mSubtitleTextColor =
++                ContextCompat.getColor(context, mIsYouTubeTheme ? R.color.yt_text_secondary : R.color.card_default_text);
++        mSubtitleSelectedTextColor =
++                ContextCompat.getColor(context, mIsYouTubeTheme ? R.color.yt_text_secondary_focused : R.color.card_selected_text_grey);
+ 
+         mCardPreviewType = getCardPreviewType(context);
+         mThumbQuality = getThumbQuality(context);
+@@ -84,17 +98,28 @@ public class VideoCardPresenter extends LongClickPresenter {
+         cardView.enableBadge(isBadgeEnabled());
+         cardView.enableTitle(isTitleEnabled());
+         cardView.enableContent(isContentEnabled());
+-        cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
++        cardView.setBackgroundColor(mIsYouTubeTheme ? Color.TRANSPARENT : mDefaultBackgroundColor); // background is temporarily visible during animations
+         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
+         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
+         //}
++        if (mIsYouTubeTheme) {
++            TextView titleText = cardView.findViewById(R.id.title_text);
++            if (titleText != null) {
++                titleText.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
++            }
++            TextView contentText = cardView.findViewById(R.id.content_text);
++            if (contentText != null) {
++                contentText.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
++            }
++        }
+         updateCardBackgroundColor(cardView, false);
+         return new ViewHolder(cardView);
+     }
+ 
+     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
+-        int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
+-        int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
++        int backgroundColor = mIsYouTubeTheme ? Color.TRANSPARENT : (selected ? mSelectedBackgroundColor : mDefaultBackgroundColor);
++        int titleColor = mIsYouTubeTheme ? (selected ? mDefaultTextColor : mTitleUnfocusedTextColor) : (selected ? mSelectedTextColor : mDefaultTextColor);
++        int subtitleColor = selected ? mSubtitleSelectedTextColor : mSubtitleTextColor;
+ 
+         // Both background colors should be set because the view's
+         // background is temporarily visible during animations.
+@@ -106,13 +131,25 @@ public class VideoCardPresenter extends LongClickPresenter {
+             infoField.setBackgroundColor(backgroundColor);
+         }
+ 
++        if (mIsYouTubeTheme && VERSION.SDK_INT >= 23) {
++            View mainImageWrapper = view.findViewById(R.id.main_image_wrapper);
++            if (mainImageWrapper != null) {
++                mainImageWrapper.setForeground(
++                        selected ? ContextCompat.getDrawable(view.getContext(), R.drawable.yt_card_focus_border) : null
++                );
++            }
++        }
++
+         TextView titleText = view.findViewById(R.id.title_text);
+         if (titleText != null) {
+-            titleText.setTextColor(textColor);
++            titleText.setTextColor(titleColor);
++            if (mIsYouTubeTheme) {
++                titleText.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
++            }
+         }
+         TextView contentText = view.findViewById(R.id.content_text);
+         if (contentText != null) {
+-            contentText.setTextColor(textColor);
++            contentText.setTextColor(subtitleColor);
+         }
+     }
+ 
+@@ -135,8 +172,13 @@ public class VideoCardPresenter extends LongClickPresenter {
+                 video.isShorts ? context.getString(R.string.header_shorts).toUpperCase() :
+                 video.badge
+         );
+-        cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
+-                ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
++        if (mIsYouTubeTheme) {
++            cardView.setBadgeBackgroundResource(video.hasNewContent || video.isLive || video.isUpcoming ?
++                    R.drawable.yt_badge_live_bg : R.drawable.yt_badge_bg);
++        } else {
++            cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
++                    ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
++        }
+ 
+         if (mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
+             cardView.setPreview(video);
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/mod/leanback/playerglue/tweaks/MaxControlsVideoPlayerGlue.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/mod/leanback/playerglue/tweaks/MaxControlsVideoPlayerGlue.java
+index 0e6654a..5e806b9 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/mod/leanback/playerglue/tweaks/MaxControlsVideoPlayerGlue.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/mod/leanback/playerglue/tweaks/MaxControlsVideoPlayerGlue.java
+@@ -1,9 +1,14 @@
+ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
+ 
+ import android.content.Context;
++import android.graphics.Color;
++import android.graphics.Typeface;
++import android.text.TextUtils;
++import android.util.TypedValue;
+ import android.view.View;
+ import android.widget.LinearLayout;
+ import android.widget.LinearLayout.LayoutParams;
++import android.widget.TextView;
+ import androidx.leanback.media.PlayerAdapter;
+ import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
+ import androidx.leanback.widget.PlaybackControlsRow;
+@@ -53,10 +58,20 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
+                         fixThumbOverlapping(viewHolder);
+ 
+                         PlaybackBaseControlGlue<?> glue = (PlaybackBaseControlGlue<?>) obj;
+-                        viewHolder.getTitle().setText(glue.getTitle());
+-                        viewHolder.getSubtitle().setText(glue.getSubtitle());
+-                        // MOD: add extra title line
+-                        //viewHolder.getBody().setText(glue.getBody());
++                        TextView title = viewHolder.getTitle();
++                        title.setText(glue.getTitle());
++                        title.setTextColor(Color.WHITE);
++                        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
++                        title.setSingleLine(true);
++                        title.setEllipsize(TextUtils.TruncateAt.END);
++                        title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
++                        title.setShadowLayer(4f, 0f, 1.5f, Color.parseColor("#B3000000"));
++
++                        // Hide channel info, views, likes, dislikes, subscribers (title-only minimal player)
++                        viewHolder.getSubtitle().setText("");
++                        viewHolder.getSubtitle().setVisibility(View.GONE);
++                        viewHolder.getBody().setText("");
++                        viewHolder.getBody().setVisibility(View.GONE);
+                     }
+ 
+                     private void fixOverlappedTitle(ViewHolder viewHolder) {
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageCardView.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageCardView.java
+index be2ad5d..f63b461 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageCardView.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageCardView.java
+@@ -83,6 +83,10 @@ public class ComplexImageCardView extends ImageCardView {
+         mComplexImageView.setBadgeColor(color);
+     }
+ 
++    public void setBadgeBackgroundResource(int resId) {
++        mComplexImageView.setBadgeBackgroundResource(resId);
++    }
++
+     /**
+      * Sets the progress.
+      */
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageView.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageView.java
+index 736870b..1fb3fa6 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageView.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/widgets/complexcardview/ComplexImageView.java
+@@ -112,6 +112,14 @@ public class ComplexImageView extends RelativeLayout {
+         mBadgeText.setBackgroundColor(color);
+     }
+ 
++    public void setBadgeBackgroundResource(int resId) {
++        if (mBadgeText == null) {
++            return;
++        }
++
++        mBadgeText.setBackgroundResource(resId);
++    }
++
+     /**
+      * Sets the progress.
+      */
+diff --git a/smarttubetv/src/main/res/drawable/player_background_controls_new.xml b/smarttubetv/src/main/res/drawable/player_background_controls_new.xml
+index 2c04261..2a3519a 100644
+--- a/smarttubetv/src/main/res/drawable/player_background_controls_new.xml
++++ b/smarttubetv/src/main/res/drawable/player_background_controls_new.xml
+@@ -1,14 +1,14 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!-- https://stackoverflow.com/questions/1622364/how-to-add-padding-to-gradient-shape-in-android/13749983#13749983 -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-       android:insetTop="200dp">
++       android:insetTop="80dp">
+     <shape>
+         <gradient
+             android:angle="90"
+-            android:centerY="0.9"
+-            android:startColor="#E6000000"
+-            android:centerColor="#39000000"
+-            android:endColor="#00000000"
++            android:centerY="0.5"
++            android:startColor="#E60F0F0F"
++            android:centerColor="#590F0F0F"
++            android:endColor="#000F0F0F"
+             android:type="linear" />
+     </shape>
+ </inset>
+\ No newline at end of file
+diff --git a/smarttubetv/src/main/res/drawable/player_background_suggestions.xml b/smarttubetv/src/main/res/drawable/player_background_suggestions.xml
+index d5ada0a..607bc0f 100644
+--- a/smarttubetv/src/main/res/drawable/player_background_suggestions.xml
++++ b/smarttubetv/src/main/res/drawable/player_background_suggestions.xml
+@@ -4,10 +4,10 @@
+         <shape>
+             <gradient
+                 android:angle="90"
+-                android:centerY="0.2"
+-                android:startColor="#D2000000"
+-                android:centerColor="#D2000000"
+-                android:endColor="#D2000000"
++                android:centerY="0.4"
++                android:startColor="#F20F0F0F"
++                android:centerColor="#E00F0F0F"
++                android:endColor="#990F0F0F"
+                 android:type="linear" />
+         </shape>
+     </item>
+diff --git a/smarttubetv/src/main/res/drawable/progress_bar_youtube.xml b/smarttubetv/src/main/res/drawable/progress_bar_youtube.xml
+new file mode 100644
+index 0000000..1d9abcb
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/progress_bar_youtube.xml
+@@ -0,0 +1,25 @@
++<?xml version="1.0" encoding="utf-8"?>
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:id="@android:id/background">
++        <shape>
++            <corners android:radius="2dp"/>
++            <solid android:color="#4DFFFFFF"/>
++        </shape>
++    </item>
++    <item android:id="@android:id/secondaryProgress">
++        <clip>
++            <shape>
++                <corners android:radius="2dp"/>
++                <solid android:color="#80FFFFFF"/>
++            </shape>
++        </clip>
++    </item>
++    <item android:id="@android:id/progress">
++        <clip>
++            <shape>
++                <corners android:radius="2dp"/>
++                <solid android:color="@color/yt_red"/>
++            </shape>
++        </clip>
++    </item>
++</layer-list>
+diff --git a/smarttubetv/src/main/res/drawable/yt_badge_bg.xml b/smarttubetv/src/main/res/drawable/yt_badge_bg.xml
+new file mode 100644
+index 0000000..67e8f21
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/yt_badge_bg.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/yt_badge_bg"/>
++    <corners android:radius="4dp"/>
++</shape>
+diff --git a/smarttubetv/src/main/res/drawable/yt_badge_live_bg.xml b/smarttubetv/src/main/res/drawable/yt_badge_live_bg.xml
+new file mode 100644
+index 0000000..96e7af4
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/yt_badge_live_bg.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/yt_badge_live_bg"/>
++    <corners android:radius="4dp"/>
++</shape>
+diff --git a/smarttubetv/src/main/res/drawable/yt_card_focus_border.xml b/smarttubetv/src/main/res/drawable/yt_card_focus_border.xml
+new file mode 100644
+index 0000000..4c9f833
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/yt_card_focus_border.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<inset xmlns:android="http://schemas.android.com/apk/res/android"
++    android:inset="1dp">
++    <shape android:shape="rectangle">
++        <solid android:color="@android:color/transparent"/>
++        <stroke
++            android:width="3dp"
++            android:color="@color/yt_text_primary"/>
++        <corners android:radius="@dimen/lb_rounded_rect_corner_radius"/>
++    </shape>
++</inset>
+diff --git a/smarttubetv/src/main/res/drawable/yt_header_selector.xml b/smarttubetv/src/main/res/drawable/yt_header_selector.xml
+new file mode 100644
+index 0000000..a2c9195
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/yt_header_selector.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_focused="true">
++        <shape android:shape="rectangle">
++            <solid android:color="@color/yt_header_focus_bg"/>
++            <corners android:radius="24dp"/>
++        </shape>
++    </item>
++    <item android:state_selected="true">
++        <shape android:shape="rectangle">
++            <solid android:color="@color/yt_header_selected_bg"/>
++            <corners android:radius="24dp"/>
++        </shape>
++    </item>
++    <item android:drawable="@android:color/transparent"/>
++</selector>
+diff --git a/smarttubetv/src/main/res/drawable/yt_search_pill_bg.xml b/smarttubetv/src/main/res/drawable/yt_search_pill_bg.xml
+new file mode 100644
+index 0000000..1645806
+--- /dev/null
++++ b/smarttubetv/src/main/res/drawable/yt_search_pill_bg.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="#242424"/>
++    <corners android:radius="24dp"/>
++</shape>
+diff --git a/smarttubetv/src/main/res/layout/icon_header_item.xml b/smarttubetv/src/main/res/layout/icon_header_item.xml
+index 1a400ef..13fbe77 100644
+--- a/smarttubetv/src/main/res/layout/icon_header_item.xml
++++ b/smarttubetv/src/main/res/layout/icon_header_item.xml
+@@ -2,24 +2,31 @@
+ <androidx.leanback.widget.NonOverlappingLinearLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/yt_header_selector"
++    android:gravity="center_vertical"
++    android:paddingStart="12dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="8dp"
++    android:paddingBottom="8dp"
+     android:orientation="horizontal">
+ 
+     <ImageView
+         android:id="@+id/header_icon"
+-        android:layout_width="32dp"
+-        android:layout_height="32dp"
++        android:layout_width="24dp"
++        android:layout_height="24dp"
+         android:contentDescription="@string/header_icon" />
+ 
+     <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.HeaderMarqueeTextViewCompat
+         android:id="@+id/header_label"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:layout_marginTop="3dp"
+-        android:layout_marginStart="10dp"
++        android:layout_marginStart="14dp"
+ 
+         android:singleLine="true"
+-        android:maxWidth="150sp"
++        android:maxWidth="130dp"
++        android:textSize="13sp"
++        android:fontFamily="sans-serif"
+         android:marqueeRepeatLimit="marquee_forever"
+         android:ellipsize="marquee"
+         android:scrollHorizontally="true"
+diff --git a/smarttubetv/src/main/res/layout/lb_playback_fragment.xml b/smarttubetv/src/main/res/layout/lb_playback_fragment.xml
+index fde1ce7..48705bd 100644
+--- a/smarttubetv/src/main/res/layout/lb_playback_fragment.xml
++++ b/smarttubetv/src/main/res/layout/lb_playback_fragment.xml
+@@ -61,34 +61,34 @@
+         android:layout_height="wrap_content"
+         android:layout_gravity="top|right"
+         android:gravity="right"
+-        android:padding="10sp">
++        android:padding="12dp">
+         <!-- Global clock -->
+         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+             android:id="@+id/global_time"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+-            android:textSize="20sp"
++            android:textSize="16sp"
+             android:visibility="gone"
+-            android:textColor="@color/white"
++            android:textColor="#DDFFFFFF"
+             android:shadowColor="@color/black"
+-            android:shadowDx="1.5"
+-            android:shadowDy="1.3"
+-            android:shadowRadius="1.6"
+-            android:textStyle="bold"
++            android:shadowDx="1"
++            android:shadowDy="1"
++            android:shadowRadius="2"
++            android:fontFamily="sans-serif-medium"
+             style="?attr/playbackControlsTimeStyle"/>
+         <!-- Global ending time -->
+         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.EndingTimeView
+             android:id="@+id/global_ending_time"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+-            android:textSize="20sp"
++            android:textSize="16sp"
+             android:visibility="gone"
+-            android:textColor="@color/white"
++            android:textColor="#B3FFFFFF"
+             android:shadowColor="@color/black"
+-            android:shadowDx="1.5"
+-            android:shadowDy="1.3"
+-            android:shadowRadius="1.6"
+-            android:textStyle="bold"
++            android:shadowDx="1"
++            android:shadowDy="1"
++            android:shadowRadius="2"
++            android:fontFamily="sans-serif"
+             style="?attr/playbackControlsTimeStyle"/>
+     </LinearLayout>
+ 
+@@ -96,10 +96,10 @@
+     <FrameLayout android:id="@+id/debug_view_group"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+-                 android:padding="4sp"
++                 android:padding="6dp"
+                  android:visibility="gone"
+                  android:layout_gravity="top|right"
+-                 android:background="#70000000"/>
++                 android:background="@color/yt_badge_bg"/>
+ 
+     <ViewStub
+         android:id="@+id/youtube_overlay_stub"
+diff --git a/smarttubetv/src/main/res/layout/lb_playback_transport_controls_row.xml b/smarttubetv/src/main/res/layout/lb_playback_transport_controls_row.xml
+index ce691f7..2dba2fa 100644
+--- a/smarttubetv/src/main/res/layout/lb_playback_transport_controls_row.xml
++++ b/smarttubetv/src/main/res/layout/lb_playback_transport_controls_row.xml
+@@ -63,7 +63,15 @@
+                 android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:layout_gravity="center_horizontal"
+-                android:text="Hello World!"
++                android:layout_marginTop="4dp"
++                android:background="@drawable/yt_badge_bg"
++                android:fontFamily="sans-serif-medium"
++                android:paddingStart="8dp"
++                android:paddingEnd="8dp"
++                android:paddingTop="2dp"
++                android:paddingBottom="2dp"
++                android:textColor="@color/yt_text_primary"
++                tools:text="0:00"
+                 style="?attr/playbackControlsTimeStyle" />
+         </LinearLayout>
+     </FrameLayout>
+@@ -99,7 +107,7 @@
+         <RelativeLayout android:layout_width="match_parent"
+                         android:layout_height="wrap_content"
+                         android:layoutDirection="ltr"
+-                        android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
++                        android:layout_marginStart="0dp"
+                         tools:ignore="RtlHardcoded" >
+ 
+             <FrameLayout
+@@ -119,14 +127,16 @@
+                             android:focusable="false" >
+                 <TextView
+                     android:id="@+id/quality_info"
+-                    android:layout_width="wrap_content"
+-                    android:layout_height="wrap_content"
++                    android:layout_width="0dp"
++                    android:layout_height="0dp"
++                    android:alpha="0"
+                     android:layout_alignParentEnd="true"
+                     style="?attr/playbackControlsTimeStyle" />
+                 <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+                     android:id="@+id/date_time"
+-                    android:layout_width="wrap_content"
+-                    android:layout_height="wrap_content"
++                    android:layout_width="0dp"
++                    android:layout_height="0dp"
++                    android:alpha="0"
+                     android:layout_alignParentEnd="true"
+                     android:layout_below="@+id/quality_info"
+                     style="?attr/playbackControlsTimeStyle" />
+@@ -143,7 +153,8 @@
+         <RelativeLayout android:layout_width="match_parent"
+                         android:layout_height="wrap_content"
+                         android:layoutDirection="ltr"
+-                        android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
++                        android:layout_marginStart="0dp"
++                        android:layout_marginTop="2dp"
+                         tools:ignore="RtlHardcoded" >
+             <FrameLayout
+                 android:id="@+id/secondary_controls_dock"
+@@ -162,8 +173,9 @@
+                             android:focusable="false" >
+                 <TextView
+                     android:id="@+id/ending_time"
+-                    android:layout_width="wrap_content"
+-                    android:layout_height="wrap_content"
++                    android:layout_width="0dp"
++                    android:layout_height="0dp"
++                    android:alpha="0"
+                     android:layout_alignParentEnd="true"
+                     style="?attr/playbackControlsTimeStyle" />
+ 
+@@ -180,6 +192,8 @@
+                         android:layout_height="wrap_content"
+                         android:layout_toStartOf="@+id/separate_time"
+                         android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
++                        android:fontFamily="sans-serif-medium"
++                        android:textColor="@color/yt_text_primary"
+                         style="?attr/playbackControlsTimeStyle" />
+ 
+                     <TextView
+@@ -189,6 +203,7 @@
+                         android:text="@string/lb_playback_time_separator"
+                         android:layout_toStartOf="@+id/total_time"
+                         android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
++                        android:textColor="@color/yt_text_secondary"
+                         style="?attr/playbackControlsTimeStyle" />
+ 
+                     <TextView
+@@ -197,6 +212,7 @@
+                         android:layout_height="wrap_content"
+                         android:layout_alignParentEnd="true"
+                         android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
++                        android:textColor="@color/yt_text_secondary"
+                         style="?attr/playbackControlsTimeStyle" />
+                 </RelativeLayout>
+             </RelativeLayout>
+diff --git a/smarttubetv/src/main/res/layout/lb_title_view.xml b/smarttubetv/src/main/res/layout/lb_title_view.xml
+index d0b0201..d9dc4e5 100644
+--- a/smarttubetv/src/main/res/layout/lb_title_view.xml
++++ b/smarttubetv/src/main/res/layout/lb_title_view.xml
+@@ -36,27 +36,13 @@
+             android:nextFocusRight="@id/account_orb"
+             android:visibility="invisible" />
+ 
+-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
+-            android:id="@+id/account_orb"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:transitionGroup="true"
+-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+-            android:nextFocusLeft="@id/title_orb"
+-            android:nextFocusRight="@id/language_orb"
+-            app:searchOrbIcon="@drawable/browse_title_account"
+-            app:searchOrbColor="@color/orb_color"
+-            app:searchOrbBrightColor="@color/orb_bright_color"
+-            app:searchOrbIconColor="@color/orb_icon_color"
+-            android:visibility="gone" />
+-
+         <androidx.leanback.widget.SearchOrbView
+             android:id="@+id/language_orb"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:transitionGroup="true"
+             android:layout_marginStart="@dimen/search_bar_right_items_margin"
+-            android:nextFocusLeft="@id/account_orb"
++            android:nextFocusLeft="@id/title_orb"
+             android:nextFocusRight="@id/exit_pip"
+             app:searchOrbIcon="@drawable/search_bar_language_orb"
+             app:searchOrbColor="@color/orb_color"
+@@ -89,4 +75,18 @@
+             android:ellipsize="marquee"
+             android:visibility="gone" />
+     </LinearLayout>
++
++    <!-- Profile icon positioned at top-right (replacing clock & SmartTube logo) -->
++    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
++        android:id="@+id/account_orb"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_gravity="center_vertical|end"
++        android:transitionGroup="true"
++        android:nextFocusLeft="@id/title_orb"
++        app:searchOrbIcon="@drawable/browse_title_account"
++        app:searchOrbColor="@color/orb_color"
++        app:searchOrbBrightColor="@color/orb_bright_color"
++        app:searchOrbIconColor="@color/orb_icon_color"
++        android:visibility="gone" />
+ </merge>
+diff --git a/smarttubetv/src/main/res/layout/lb_title_view_logo.xml b/smarttubetv/src/main/res/layout/lb_title_view_logo.xml
+index f01e2c1..1b0ab75 100644
+--- a/smarttubetv/src/main/res/layout/lb_title_view_logo.xml
++++ b/smarttubetv/src/main/res/layout/lb_title_view_logo.xml
+@@ -15,50 +15,38 @@
+                   android:orientation="vertical">
+         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+             android:id="@+id/global_time"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:textSize="@dimen/pip_title_size"
+-            android:textColor="@color/white"
+-            android:shadowColor="@color/black"
+-            android:shadowDx="1.5"
+-            android:shadowDy="1.3"
+-            android:shadowRadius="1.6"
+-            android:textStyle="bold"
++            android:layout_width="0dp"
++            android:layout_height="0dp"
++            android:alpha="0"
++            android:textSize="0sp"
+             style="?attr/browseTitleTextStyle"
+             android:visibility="gone" />
+         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+             android:id="@+id/global_date"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:textSize="@dimen/pip_title_date_size"
+-            android:textColor="@color/white"
+-            android:shadowColor="@color/black"
+-            android:shadowDx="1.5"
+-            android:shadowDy="1.3"
+-            android:shadowRadius="1.6"
+-            android:textStyle="bold"
++            android:layout_width="0dp"
++            android:layout_height="0dp"
++            android:alpha="0"
++            android:textSize="0sp"
+             style="?attr/browseTitleTextStyle"
+             android:visibility="gone" />
+     </LinearLayout>
+ 
+-    <FrameLayout android:layout_width="wrap_content"
+-                 android:layout_height="wrap_content"
++    <FrameLayout android:layout_width="0dp"
++                 android:layout_height="0dp"
++                 android:alpha="0"
+                  android:layout_gravity="center_vertical">
+         <ImageView
+             android:id="@+id/title_badge"
+-            android:layout_width="wrap_content"
+-            android:layout_height="@dimen/lb_browse_title_icon_height"
+-            android:maxWidth="@dimen/lb_browse_title_icon_max_width"
+-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+-            android:adjustViewBounds="true"
++            android:layout_width="0dp"
++            android:layout_height="0dp"
+             android:src="@null"
+             android:visibility="gone"
+             style="?attr/browseTitleIconStyle"/>
+ 
+         <TextView
+             android:id="@+id/title_text"
+-            android:layout_width="wrap_content"
+-            android:layout_height="@dimen/lb_browse_title_height"
++            android:layout_width="0dp"
++            android:layout_height="0dp"
+             style="?attr/browseTitleTextStyle"/>
+     </FrameLayout>
+ </LinearLayout>
+diff --git a/smarttubetv/src/main/res/layout/lb_video_card_view.xml b/smarttubetv/src/main/res/layout/lb_video_card_view.xml
+index c8ec5db..cfe4974 100644
+--- a/smarttubetv/src/main/res/layout/lb_video_card_view.xml
++++ b/smarttubetv/src/main/res/layout/lb_video_card_view.xml
+@@ -18,7 +18,10 @@
+             android:layout_width="match_parent"
+             android:layout_height="@dimen/lb_basic_card_info_height"
+             android:layout_centerHorizontal="true"
+-            android:padding="@dimen/lb_basic_card_info_padding">
++            android:paddingStart="4dp"
++            android:paddingEnd="4dp"
++            android:paddingTop="8dp"
++            android:paddingBottom="4dp">
+ 
+             <!-- Content below will be replaced. Real locations: -->
+             <!-- lb_image_card_view_themed_title.xml -->
+@@ -29,12 +32,14 @@
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:layout_alignParentStart="true"
++                android:layout_above="@id/content_text"
+                 android:layout_marginLeft="@dimen/lb_basic_card_info_text_margin"
+                 android:layout_marginTop="@dimen/lb_basic_card_info_text_margin"
+                 android:ellipsize="end"
+-                android:fontFamily="sans-serif-condensed"
+-                android:maxLines="1"
+-                android:textColor="@color/lb_basic_card_title_text_color"
++                android:fontFamily="sans-serif-medium"
++                android:lineSpacingExtra="1dp"
++                android:maxLines="2"
++                android:textColor="@color/yt_text_primary"
+                 android:textSize="@dimen/lb_basic_card_title_text_size" />
+ 
+             <TextView
+@@ -46,9 +51,9 @@
+                 android:layout_marginBottom="@dimen/lb_basic_card_info_text_margin"
+                 android:layout_marginLeft="@dimen/lb_basic_card_info_text_margin"
+                 android:ellipsize="end"
+-                android:fontFamily="sans-serif-condensed"
++                android:fontFamily="sans-serif"
+                 android:maxLines="1"
+-                android:textColor="@color/lb_basic_card_content_text_color"
++                android:textColor="@color/yt_text_secondary"
+                 android:textSize="@dimen/lb_basic_card_content_text_size" />
+ 
+             <ImageView
+diff --git a/smarttubetv/src/main/res/layout/text_badge_image_view.xml b/smarttubetv/src/main/res/layout/text_badge_image_view.xml
+index 4e20e23..4dd5686 100644
+--- a/smarttubetv/src/main/res/layout/text_badge_image_view.xml
++++ b/smarttubetv/src/main/res/layout/text_badge_image_view.xml
+@@ -27,16 +27,21 @@
+                     tools:ignore="RtlHardcoded" >
+         <TextView android:visibility="invisible"
+                   android:id="@+id/extra_text_badge"
+-                  android:layout_marginEnd="@dimen/lb_basic_card_info_badge_margin"
+-                  android:background="@color/black"
++                  android:layout_marginEnd="8dp"
++                  android:layout_marginBottom="8dp"
++                  android:background="@drawable/yt_badge_bg"
+                   android:layout_width="wrap_content"
+                   android:layout_height="wrap_content"
+                   android:maxLines="1"
+                   android:ellipsize="end"
+                   android:includeFontPadding="false"
+                   android:layout_gravity="end"
+-                  android:paddingStart="@dimen/lb_details_description_title_padding_adjust_bottom"
+-                  android:paddingEnd="@dimen/lb_details_description_title_padding_adjust_bottom"
++                  android:fontFamily="sans-serif-medium"
++                  android:textColor="@color/yt_text_primary"
++                  android:paddingStart="6dp"
++                  android:paddingEnd="6dp"
++                  android:paddingTop="2dp"
++                  android:paddingBottom="2dp"
+                   android:textSize="@dimen/card_badge_text_size"
+                   style="@style/TextAppearance.Leanback.ImageCardView.Content" />
+         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.styled.CardProgressBar
+diff --git a/smarttubetv/src/main/res/values/colors.xml b/smarttubetv/src/main/res/values/colors.xml
+index dfc7d18..fb746f3 100644
+--- a/smarttubetv/src/main/res/values/colors.xml
++++ b/smarttubetv/src/main/res/values/colors.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <!-- MOD: Focused player button color (default: #66EEEEEE, new: #E8FFFFFF) -->
+-    <color name="lb_control_button_color">#86EEEEEE</color>
++    <color name="lb_control_button_color">#E6FFFFFF</color>
+ 
+     <!-- Common colors -->
+     <color name="default_background_gradient_start">#000000</color>
+@@ -59,10 +59,28 @@
+     <color name="foreground_material_dark_mod">@android:color/white</color>
+     <color name="foreground_material_light_mod">@android:color/black</color>
+ 
++    <!-- YouTube Official TV color scheme -->
++    <color name="yt_background">#0F0F0F</color>
++    <color name="yt_rail_background">#0F0F0F</color>
++    <color name="yt_surface_elevated">#1F1F1F</color>
++    <color name="yt_focus_surface">#FFFFFF</color>
++    <color name="yt_red">#FF0000</color>
++    <color name="yt_red_secondary">#80FFFFFF</color>
++    <color name="yt_text_primary">#FFFFFF</color>
++    <color name="yt_text_title_unfocused">#B8B8B8</color>
++    <color name="yt_text_secondary">#8E8E8E</color>
++    <color name="yt_text_secondary_focused">#CCCCCC</color>
++    <color name="yt_badge_bg">#CC000000</color>
++    <color name="yt_badge_live_bg">#E6CC0000</color>
++    <color name="yt_header_focus_bg">#29FFFFFF</color>
++    <color name="yt_header_selected_bg">#14FFFFFF</color>
++    <color name="yt_orb_color">#272727</color>
++    <color name="yt_orb_bright_color">#3F3F3F</color>
++
+     <!-- Default Orb buttons colors: search, accounts, search settings etc -->
+-    <color name="orb_color">@color/grey</color>
+-    <color name="orb_bright_color">@color/grey</color>
+-    <color name="orb_icon_color">@color/white</color>
++    <color name="orb_color">@color/yt_orb_color</color>
++    <color name="orb_bright_color">@color/yt_orb_bright_color</color>
++    <color name="orb_icon_color">@color/yt_text_primary</color>
+ 
+     <!-- Search page mic button color -->
+     <color name="lb_speech_orb_not_recording">@color/orb_color</color>
+diff --git a/smarttubetv/src/main/res/values/dimens.xml b/smarttubetv/src/main/res/values/dimens.xml
+index 3c91586..b1bbc42 100644
+--- a/smarttubetv/src/main/res/values/dimens.xml
++++ b/smarttubetv/src/main/res/values/dimens.xml
+@@ -3,10 +3,10 @@
+     <!-- Default, same as xhdpi -->
+     <!-- 320dpi, Amazon Fire TV Stick -->
+ 
+-    <dimen name="card_width">200dp</dimen>
+-    <dimen name="card_height">110dp</dimen>
++    <dimen name="card_width">272dp</dimen>
++    <dimen name="card_height">153dp</dimen>
+     <!-- text_badge_image_view.xml, default: 12sp -->
+-    <dimen name="card_badge_text_size">14sp</dimen>
++    <dimen name="card_badge_text_size">11sp</dimen>
+ 
+     <dimen name="shorts_card_width">120dp</dimen>
+     <dimen name="shorts_card_height">200dp</dimen>
+@@ -26,8 +26,8 @@
+     <dimen name="settings_card_height">100dp</dimen>
+ 
+     <dimen name="pip_title_max_width">370dp</dimen>
+-    <dimen name="pip_title_size">24sp</dimen>
+-    <dimen name="pip_title_date_size">12sp</dimen>
++    <dimen name="pip_title_size">18sp</dimen>
++    <dimen name="pip_title_date_size">10sp</dimen>
+     <dimen name="browse_global_time_size">30sp</dimen>
+ 
+     <!-- Card view default size -->
+@@ -48,17 +48,20 @@
+ 
+     <!-- Decrease Browse fragment content top padding. -->
+     <!-- Old value: 167dp -->
+-    <dimen name="lb_browse_rows_margin_top">130dp</dimen>
++    <dimen name="lb_browse_rows_margin_top">112dp</dimen>
+ 
+     <!-- Increase this value to hide left strip from Browse fragment (when headers collapsed) -->
+     <!-- Old value: 238dp -->
+-    <dimen name="lb_browse_rows_margin_start">265dp</dimen>
++    <dimen name="lb_browse_rows_margin_start">238dp</dimen>
+ 
+     <!-- Make search bar more compact so more buttons could be added after it. -->
+     <dimen name="lb_search_bar_items_width">600dp</dimen>
+ 
+-    <!-- Increase player time text size -->
+-    <dimen name="lb_playback_controls_time_text_size">16sp</dimen>
++    <!-- Compact YouTube TV playback player spacing & typography -->
++    <dimen name="lb_playback_transport_control_info_margin_bottom">12dp</dimen>
++    <dimen name="lb_playback_transport_control_row_padding_bottom">28dp</dimen>
++    <dimen name="lb_playback_transport_progressbar_height">20dp</dimen>
++    <dimen name="lb_playback_controls_time_text_size">12sp</dimen>
+ 
+     <!-- Multiline description in the player -->
+     <integer name="lb_details_description_subtitle_max_lines">2</integer>
+@@ -70,8 +73,8 @@
+     <dimen name="lb_preference_decor_title_margin_end">24dp</dimen>
+ 
+     <!-- Make in-app logo smaller -->
+-    <dimen name="lb_browse_title_icon_height">50dp</dimen>
+-    <dimen name="lb_browse_title_height">50dp</dimen>
++    <dimen name="lb_browse_title_icon_height">36dp</dimen>
++    <dimen name="lb_browse_title_height">44dp</dimen>
+ 
+     <!--
+     MOD: Make card's corner rounded. More info:
+@@ -87,7 +90,7 @@
+     <!--<item name="lb_search_orb_focused_zoom" type="fraction">120%</item>-->
+ 
+     <!-- MOD: Zoom factor of focused sidebar header (default: 1.2) -->
+-    <!--<item format="float" name="lb_browse_header_select_scale" type="dimen">1.2</item>-->
++    <item format="float" name="lb_browse_header_select_scale" type="dimen">1.05</item>
+ 
+     <!--
+     Space between cards. Origin: 8dp More info:
+@@ -95,8 +98,8 @@
+     -->
+     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
+     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
+-    <dimen name="grid_item_horizontal_spacing">15dp</dimen>
+-    <dimen name="grid_item_vertical_spacing">15dp</dimen>
++    <dimen name="grid_item_horizontal_spacing">16dp</dimen>
++    <dimen name="grid_item_vertical_spacing">22dp</dimen>
+     <dimen name="grid_horizontal_margin">25dp</dimen>
+ 
+     <!-- Browse headers spacing. Origin: 21dp -->
+@@ -106,11 +109,11 @@
+     <!-- Vine card widget values -->
+     <dimen name="lb_basic_card_main_width">140dp</dimen>
+     <dimen name="lb_basic_card_main_height">188dp</dimen>
+-    <dimen name="lb_basic_card_info_height">52dp</dimen>
++    <dimen name="lb_basic_card_info_height">68dp</dimen>
+     <dimen name="lb_basic_card_info_padding">6dp</dimen>
+     <dimen name="lb_basic_card_info_text_margin">2dp</dimen>
+-    <dimen name="lb_basic_card_title_text_size">16sp</dimen>
+-    <dimen name="lb_basic_card_content_text_size">12sp</dimen>
++    <dimen name="lb_basic_card_title_text_size">14sp</dimen>
++    <dimen name="lb_basic_card_content_text_size">11sp</dimen>
+     <dimen name="lb_basic_card_info_badge_size">16dp</dimen>
+ 
+     <!-- Elements below aren't used in the app -->
+diff --git a/smarttubetv/src/main/res/values/strings.xml b/smarttubetv/src/main/res/values/strings.xml
+index 9d5b288..4029d91 100644
+--- a/smarttubetv/src/main/res/values/strings.xml
++++ b/smarttubetv/src/main/res/values/strings.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <!-- NOTE: Please don't translate this file. All strings have been moved to the common module. -->
+-    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
++    <string translatable="false" name="app_name"><![CDATA[ClearTV]]></string>
+     <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
+     <string name="related_movies">Related Videos</string>
+     <string name="vertical_grid_title"><![CDATA[Vertical Video Grid]]></string>
+diff --git a/smarttubetv/src/main/res/values/styles.xml b/smarttubetv/src/main/res/values/styles.xml
+index 42656c2..d3236f6 100644
+--- a/smarttubetv/src/main/res/values/styles.xml
++++ b/smarttubetv/src/main/res/values/styles.xml
+@@ -248,4 +248,38 @@
+         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
+     </style>
+     <!--  End Color scheme: Dark Blue (OLED)  -->
++    <!--  Color scheme: YouTube Official TV  -->
++    <style name="App.Theme.YouTube.Player" parent="App.Theme.Leanback.Player">
++        <item name="playbackProgressPrimaryColor">@color/yt_red</item>
++        <item name="playbackProgressSecondaryColor">@color/yt_red_secondary</item>
++        <item name="playbackControlsIconHighlightColor">@color/yt_red</item>
++        <item name="cardProgressStyle">@style/ProgressBarHorizontal.YouTube</item>
++        <item name="shelfBackground">@color/yt_background</item>
++        <item name="cardDefaultBackground">@color/yt_surface_elevated</item>
++        <item name="cardSelectedBackground">@color/yt_focus_surface</item>
++        <item name="android:colorAccent" tools:targetApi="21">@color/yt_red</item>
++    </style>
++    <style name="App.Theme.YouTube.Browse" parent="App.Theme.Leanback.Browse">
++        <item name="android:windowBackground">@color/yt_background</item>
++        <item name="brandColor">@color/yt_rail_background</item>
++        <item name="brandAccentColor">@color/yt_orb_color</item>
++        <item name="cardProgressStyle">@style/ProgressBarHorizontal.YouTube</item>
++        <item name="shelfBackground">@color/yt_background</item>
++        <item name="cardDefaultBackground">@color/yt_surface_elevated</item>
++        <item name="cardSelectedBackground">@color/yt_focus_surface</item>
++        <item name="appLogo">@mipmap/app_logo_semi_red</item>
++        <item name="android:colorAccent" tools:targetApi="21">@color/yt_red</item>
++    </style>
++    <style name="App.Theme.YouTube.Preferences" parent="App.Theme.Leanback.Preferences">
++        <item name="android:colorPrimary" tools:targetApi="21">@color/yt_rail_background</item>
++        <item name="android:colorAccent" tools:targetApi="21">@color/yt_red</item>
++    </style>
++    <style name="App.Theme.YouTube.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
++        <item name="android:windowBackground">@color/yt_background</item>
++        <item name="shelfBackground">@color/yt_background</item>
++    </style>
++    <style name="ProgressBarHorizontal.YouTube" parent="@android:style/Widget.ProgressBar.Horizontal">
++        <item name="android:progressDrawable">@drawable/progress_bar_youtube</item>
++    </style>
++    <!--  End Color scheme: YouTube Official TV  -->
+ </resources>
+\ No newline at end of file
+diff --git a/smarttubetv/src/stbeta/res/values/strings.xml b/smarttubetv/src/stbeta/res/values/strings.xml
+index e007ec4..b376101 100644
+--- a/smarttubetv/src/stbeta/res/values/strings.xml
++++ b/smarttubetv/src/stbeta/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string translatable="false" name="app_name"><![CDATA[SmartTube beta]]></string>
++    <string translatable="false" name="app_name"><![CDATA[ClearTV]]></string>
+     <string translatable="false" name="browse_title"><![CDATA[SmartTube beta]]></string>
+ </resources>
+diff --git a/smarttubetv/src/ststable/res/values/strings.xml b/smarttubetv/src/ststable/res/values/strings.xml
+index fd35d71..6edffc0 100644
+--- a/smarttubetv/src/ststable/res/values/strings.xml
++++ b/smarttubetv/src/ststable/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
++    <string translatable="false" name="app_name"><![CDATA[ClearTV]]></string>
+     <string translatable="false" name="browse_title"><![CDATA[SmartTube]]></string>
+ </resources>
