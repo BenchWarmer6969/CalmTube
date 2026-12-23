@@ -13,7 +13,7 @@
 
 <br/>
 
-[**Download Latest APK**](https://github.com/BenchWarmer6969/CalmTube/releases/tag/latest) Ã‚Â· [**Workflow Runs**](https://github.com/BenchWarmer6969/CalmTube/actions) Ã‚Â· [**Report a Conflict**](https://github.com/BenchWarmer6969/CalmTube/issues)
+[**Download Latest APK**](https://github.com/BenchWarmer6969/CalmTube/releases/tag/latest) · [**Workflow Runs**](https://github.com/BenchWarmer6969/CalmTube/actions) · [**Report a Conflict**](https://github.com/BenchWarmer6969/CalmTube/issues)
 
 </div>
 
@@ -23,7 +23,7 @@
 
 **CalmTube** is an unofficial, **frontend-only** UI customization applied strictly on top of upstream [`yuliskov/SmartTube`](https://github.com/yuliskov/SmartTube).
 
-All core functionality Ã¢â‚¬â€ video extraction, playback engine, SponsorBlock, accounts, and networking Ã¢â‚¬â€ comes **100% unmodified** from upstream SmartTube. This repository stores only the visual patch (`calmtv-ui.patch`), original `CalmTube` artwork, and the automated release pipeline.
+All core functionality — video extraction, playback engine, SponsorBlock, accounts, and networking — comes **100% unmodified** from upstream SmartTube. This repository stores only the visual patch (`calmtv-ui.patch`), original `CalmTube` artwork, and the automated release pipeline.
 
 > Not affiliated with, endorsed by, or sponsored by Google or YouTube.
 
@@ -34,10 +34,10 @@ All core functionality Ã¢â‚¬â€ video extraction, playback engine, Spo
 | Area | What Changed |
 | :--- | :--- |
 | **Visual System** | Unified `#0F0F0F` dark canvas, minimal `sans-serif` typography (`14sp`/`11sp`), rounded pill badges |
-| **Home & Browse** | Big 16:9 (`272Ãƒâ€”153dp`) borderless cards, crisp `3dp` white focus ring, top-right profile icon, single working Search orb |
+| **Home & Browse** | Big 16:9 (`272×153dp`) borderless cards, crisp `3dp` white focus ring, top-right profile icon, single working Search orb |
 | **Sidebar** | Clean defaults (Home, Shorts, Music, Channels, Subscriptions, History, Playlists, Settings); extra categories hidden but toggleable |
 | **Video Player** | Compact `16sp` title-only header (channel/views/likes hidden), soft `#0F0F0F` vignette, `#FF0000` scrubber + `#80FFFFFF` buffer track |
-| **Playback Settings** | Simplified 4-item dark drawer (`Video formats`, `Audio language`, `Video zoom`, `Sleep timer`) + **`Ã¢Å¡â„¢ Advanced settings`** submenu |
+| **Playback Settings** | Simplified 4-item dark drawer (`Video formats`, `Audio language`, `Video zoom`, `Sleep timer`) + **`⚙ Advanced settings`** submenu |
 | **Branding & Launch** | Original `CalmTube` TV-frame + play artwork and instant `#0F0F0F` startup splash screen |
 
 ---
@@ -57,17 +57,17 @@ flowchart LR
     F --> G[In-Place Update on TV]
 ```
 
-- **Gate 1 Ã¢â‚¬â€ Clean UI Patch**: Runs `git apply --check --ignore-whitespace`. If upstream conflicts with even one line, the build **aborts** and opens a deduplicated GitHub Issue Ã¢â‚¬â€ your TV stays safely on your last working `CalmTube` build.
-- **Gate 2 Ã¢â‚¬â€ Updater Lock**: Rewrites both `stbeta` and `ststable` update manifests to point exclusively to this repo so your TV never accidentally pulls a stock UI APK.
-- **Gate 3 Ã¢â‚¬â€ Integrity Check**: Confirms the signed `*universal*.apk` is present (`> 10 MB`) and validates `smarttube_stable2.json` before publishing.
+- **Gate 1 — Clean UI Patch**: Runs `git apply --check --ignore-whitespace`. If upstream conflicts with even one line, the build **aborts** and opens a deduplicated GitHub Issue — your TV stays safely on your last working `CalmTube` build.
+- **Gate 2 — Updater Lock**: Rewrites both `stbeta` and `ststable` update manifests to point exclusively to this repo so your TV never accidentally pulls a stock UI APK.
+- **Gate 3 — Integrity Check**: Confirms the signed `*universal*.apk` is present (`> 10 MB`) and validates `smarttube_stable2.json` before publishing.
 
 ---
 
 ## Install
 
-1. Download **`calmtube_universal.apk`** from the [**Latest Release**](https://github.com/BenchWarmer6969/CalmTube/releases/tag/latest) *(ignore `smarttube_stable2.json` Ã¢â‚¬â€ your TV's in-app updater reads it automatically)*.
+1. Download **`calmtube_universal.apk`** from the [**Latest Release**](https://github.com/BenchWarmer6969/CalmTube/releases/tag/latest) *(ignore `smarttube_stable2.json` — your TV's in-app updater reads it automatically)*.
 2. Install it on your Android TV **once**.
-3. Every future update installs **in-place** directly inside CalmTube Ã¢â‚¬â€ no uninstalling, no data loss, and your `CalmTube` UI stays intact.
+3. Every future update installs **in-place** directly inside CalmTube — no uninstalling, no data loss, and your `CalmTube` UI stays intact.
 
 ---
 
@@ -75,15 +75,15 @@ flowchart LR
 
 ```text
 CalmTube/
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ .github/workflows/
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ auto-build-calmtv.yml   # Daily CI build, 3 safety gates & conflict Issue alerts
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ icons/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ app_banner.png          # Android TV launcher banner (640Ãƒâ€”360)
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ app_icon.png            # App icon (320Ãƒâ€”320)
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ app_logo.png            # Transparent logo (180Ãƒâ€”180)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ calmtv-ui.patch             # Frontend-only patch applied to upstream SmartTube
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ apply-and-build.ps1         # Optional local Windows build helper
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md
+├── .github/workflows/
+│   └── auto-build-calmtv.yml   # Daily CI build, 3 safety gates & conflict Issue alerts
+├── icons/
+│   ├── app_banner.png          # Android TV launcher banner (640×360)
+│   ├── app_icon.png            # App icon (320×320)
+│   └── app_logo.png            # Transparent logo (180×180)
+├── calmtv-ui.patch             # Frontend-only patch applied to upstream SmartTube
+├── apply-and-build.ps1         # Optional local Windows build helper
+└── README.md
 ```
 
 <details>
@@ -97,11 +97,11 @@ CalmTube/
    keytool -genkey -v -keystore release.keystore -alias calmtv -keyalg RSA -keysize 2048 -validity 10000
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("release.keystore")) | Set-Clipboard
    ```
-3. Add 4 **Repository Secrets** under **Settings Ã¢â€ â€™ Secrets and variables Ã¢â€ â€™ Actions**:
-   - `KEYSTORE_BASE64` Ã¢â‚¬â€ base64-encoded `release.keystore`
-   - `KEYSTORE_PASSWORD` Ã¢â‚¬â€ keystore password
-   - `KEY_ALIAS` Ã¢â‚¬â€ `calmtv`
-   - `KEY_PASSWORD` Ã¢â‚¬â€ key password
+3. Add 4 **Repository Secrets** under **Settings → Secrets and variables → Actions**:
+   - `KEYSTORE_BASE64` — base64-encoded `release.keystore`
+   - `KEYSTORE_PASSWORD` — keystore password
+   - `KEY_ALIAS` — `calmtv`
+   - `KEY_PASSWORD` — key password
 4. Run **Build CalmTube (Safe UI-Preserving Updates)** once from the **Actions** tab.
 
 </details>
