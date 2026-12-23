@@ -1,3 +1,35 @@
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java
+index 80ea47c..cff0bc9 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java
+@@ -48,13 +48,9 @@ public class HQDialogController extends BasePlayerController {
+ 
+         addQualityCategories();
+         addAudioLanguage();
+-        addPresetsCategory();
+         addVideoZoomCategory();
+-        addNetworkEngine();
+-        addVideoBufferCategory();
+-        addAudioDelayCategory();
+-        addPitchEffectCategory();
+         addSleepTimerCategory();
++        // Simplified menu: removed Video presets, Network engine, Video buffer, Audio delay, Pitch effect
+         //addBackgroundPlaybackCategory();
+ 
+         appendOptions(mCategoriesInt);
+@@ -79,11 +75,7 @@ public class HQDialogController extends BasePlayerController {
+                 OptionCategory.TYPE_RADIO_LIST,
+                 videoFormatsTitle,
+                 UiOptionItem.from(videoFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
+-        addCategoryInt(OptionCategory.from(
+-                AUDIO_FORMATS_ID,
+-                OptionCategory.TYPE_RADIO_LIST,
+-                audioFormatsTitle,
+-                UiOptionItem.from(audioFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
++        // Simplified menu: Audio formats hidden for cleaner everyday UX
+     }
+ 
+     private void selectFormatOption(OptionItem option) {
 diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
 index b726436..1910652 100644
 --- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/service/SidebarService.java
