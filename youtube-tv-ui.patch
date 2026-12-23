@@ -1,8 +1,8 @@
 diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java
-index 80ea47c..cff0bc9 100644
+index 80ea47c..d53a610 100644
 --- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java
 +++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/HQDialogController.java
-@@ -48,13 +48,9 @@ public class HQDialogController extends BasePlayerController {
+@@ -48,21 +48,48 @@ public class HQDialogController extends BasePlayerController {
  
          addQualityCategories();
          addAudioLanguage();
@@ -17,7 +17,46 @@ index 80ea47c..cff0bc9 100644
          //addBackgroundPlaybackCategory();
  
          appendOptions(mCategoriesInt);
-@@ -79,11 +75,7 @@ public class HQDialogController extends BasePlayerController {
+         appendOptions(mCategories);
+ 
++        // Single clean entry point for power-user settings removed from the main popup
++        mAppDialogPresenter.appendSingleButton(
++                UiOptionItem.from("⚙  Advanced settings", option -> openAdvancedPlaybackDialog()));
++
+         mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
+     }
+ 
++    private void openAdvancedPlaybackDialog() {
++        mCategoriesInt.clear();
++
++        addAudioFormatCategory();
++        addPresetsCategory();
++        addNetworkEngine();
++        addVideoBufferCategory();
++        addAudioDelayCategory();
++        addPitchEffectCategory();
++
++        appendOptions(mCategoriesInt);
++        mAppDialogPresenter.showDialog("Advanced settings", this::onDialogHide);
++    }
++
++    private void addAudioFormatCategory() {
++        if (getPlayer() == null) {
++            return;
++        }
++        List<FormatItem> audioFormats = getPlayer().getAudioFormats();
++        String audioFormatsTitle = getContext().getString(R.string.title_audio_formats);
++        addCategoryInt(OptionCategory.from(
++                AUDIO_FORMATS_ID,
++                OptionCategory.TYPE_RADIO_LIST,
++                audioFormatsTitle,
++                UiOptionItem.from(audioFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
++    }
++
+     private void addQualityCategories() {
+         if (getPlayer() == null) {
+             return;
+@@ -79,11 +106,7 @@ public class HQDialogController extends BasePlayerController {
                  OptionCategory.TYPE_RADIO_LIST,
                  videoFormatsTitle,
                  UiOptionItem.from(videoFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
