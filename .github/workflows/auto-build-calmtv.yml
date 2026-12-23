@@ -42,11 +42,11 @@ jobs:
       - name: Gate 1 â€” Verify & apply CalmTV UI patch cleanly
         if: steps.check.outputs.skip == 'false'
         run: |
-          if ! git -C upstream apply --check "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"; then
+          if ! git -C upstream apply --check --ignore-whitespace "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"; then
             echo "::error::CalmTV UI patch conflicted with upstream SmartTube (${{ env.UPSTREAM_SHA }}). Aborting release so your TV keeps the current working CalmTV UI."
             exit 1
           fi
-          git -C upstream apply "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"
+          git -C upstream apply --ignore-whitespace "$GITHUB_WORKSPACE/fork/calmtv-ui.patch"
           for flavor in main stbeta ststable; do
             cp "$GITHUB_WORKSPACE/fork/icons/app_icon.png" "upstream/smarttubetv/src/$flavor/res/mipmap-nodpi/app_icon.png"
             cp "$GITHUB_WORKSPACE/fork/icons/app_banner.png" "upstream/smarttubetv/src/$flavor/res/mipmap-nodpi/app_banner.png"

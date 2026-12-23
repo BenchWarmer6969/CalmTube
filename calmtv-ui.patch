@@ -21,7 +21,7 @@ index 80ea47c..d53a610 100644
  
 +        // Single clean entry point for power-user settings removed from the main popup
 +        mAppDialogPresenter.appendSingleButton(
-+                UiOptionItem.from("⚙  Advanced settings", option -> openAdvancedPlaybackDialog()));
++                UiOptionItem.from("âš™  Advanced settings", option -> openAdvancedPlaybackDialog()));
 +
          mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
      }
